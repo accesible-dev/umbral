@@ -1,0 +1,180 @@
+# Compilación, pruebas y empaquetado de Umbral en ejecutores macOS de
+# GitHub con Apple Silicon.
+#
+# - En cada envío a main y en cada solicitud de cambios: compila, ejecuta
+#   las pruebas y genera el DMG como artefacto (pestaña Actions). La versión
+#   sale del archivo VERSION.
+# - Al publicar una versión (Release) en GitHub: el trabajo «adjuntar» busca
+#   el DMG ya compilado y probado de ese mismo commit y lo adjunta en menos
+#   de un minuto. Solo si no existe (por ejemplo, VERSION no coincide con la
+#   etiqueta) se vuelve a compilar en un Mac.
+# - Si existen los secretos de Apple, firma con Developer ID y notariza.
+name: Compilar y probar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  attach:
+    name: Adjuntar el DMG ya compilado
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      fallback: ${{ steps.find.outputs.fallback }}
+    steps:
+      - name: Buscar y adjuntar
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${TAG#v}"
+          COMMIT="$(gh api "repos/$REPO/commits/$TAG" --jq .sha)"
+          echo "Versión $VERSION, commit $COMMIT"
+          RUN="$(gh run list --repo "$REPO" --workflow build.yml --commit "$COMMIT" --event push --status success --json databaseId --jq '.[0].databaseId')"
+          if [ -z "$RUN" ] || ! gh run download "$RUN" --repo "$REPO" --name "Umbral-$VERSION" --dir out; then
+            echo "No hay un DMG $VERSION compilado para este commit: se compilará en un Mac."
+            echo "fallback=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ls -l out
+          gh release upload "$TAG" out/Umbral-* --repo "$REPO" --clobber
+          gh release edit "$TAG" --repo "$REPO" --latest --prerelease=false
+          echo "fallback=false" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: attach
+    # En una publicación solo se compila si no había DMG que reutilizar.
+    if: ${{ always() && (github.event_name != 'release' || needs.attach.outputs.fallback == 'true') }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      HAS_SIGNING: ${{ secrets.MACOS_CERTIFICATE != '' }}
+      HAS_NOTARY: ${{ secrets.APPLE_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versión
+        id: version
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+            VERSION="${TAG#v}"
+          else
+            VERSION="$(tr -d '[:space:]' < VERSION)"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Herramientas
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          swift --version
+
+      - name: Comprobar cadenas traducidas
+        run: python3 tools/gen_strings.py --check
+
+      - name: Instalar QEMU y swtpm (Homebrew)
+        run: |
+          brew update
+          brew install qemu swtpm
+          qemu-system-aarch64 --version
+          qemu-img --version
+          ls -l "$(brew --prefix)/share/qemu/" | grep -E "edk2-(aarch64-code|arm-vars)"
+
+      - name: Pruebas unitarias
+        run: swift test --parallel
+
+      - name: Prueba de integración de QEMU (sin Windows)
+        # Comprueba que la línea de órdenes que genera Umbral es aceptada por
+        # QEMU y que QMP responde. El ejecutor de GitHub no ofrece
+        # virtualización anidada, así que usa TCG en lugar de HVF.
+        env:
+          UMBRAL_QEMU_INTEGRATION: "1"
+        run: swift test --filter QEMUIntegrationTests
+
+      - name: Importar certificado de firma (opcional)
+        if: env.HAS_SIGNING == 'true'
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          echo "$MACOS_CERTIFICATE" | base64 --decode > cert.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import cert.p12 -k build.keychain -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
+          rm cert.p12
+
+      - name: Compilar Umbral.app con QEMU integrado
+        env:
+          UMBRAL_REPO: ${{ github.repository }}
+          SIGN_IDENTITY: ${{ secrets.SIGN_IDENTITY }}
+        run: scripts/build-app.sh "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}"
+
+      - name: Comprobar la app compilada
+        run: |
+          APP=build/Umbral.app
+          plutil -p "$APP/Contents/Info.plist" | grep -E "CFBundleShortVersionString|UmbralGitHubRepository"
+          "$APP/Contents/MacOS/qemu-system-aarch64" --version
+          "$APP/Contents/MacOS/qemu-img" --version
+          codesign -d --entitlements - "$APP/Contents/MacOS/qemu-system-aarch64" | grep -q hypervisor
+          # Las bibliotecas integradas no deben depender de Homebrew:
+          # se oculta Homebrew y se vuelve a ejecutar QEMU.
+          sudo mv /opt/homebrew /opt/homebrew-oculto
+          "$APP/Contents/MacOS/qemu-system-aarch64" --version
+          "$APP/Contents/MacOS/qemu-img" --version
+          if [ -f "$APP/Contents/MacOS/swtpm" ]; then "$APP/Contents/MacOS/swtpm" --version; fi
+          # Arranque real del QEMU integrado (con red, USB y disco), sin Homebrew:
+          # detecta archivos de QEMU que falten dentro de la app.
+          UMBRAL_QEMU_INTEGRATION=1 UMBRAL_APP_PATH="$PWD/$APP" swift test --filter QEMUIntegrationTests || { sudo mv /opt/homebrew-oculto /opt/homebrew; exit 1; }
+          sudo mv /opt/homebrew-oculto /opt/homebrew
+
+      - name: Crear DMG
+        env:
+          SIGN_IDENTITY: ${{ secrets.SIGN_IDENTITY }}
+        run: scripts/make-dmg.sh "${{ steps.version.outputs.version }}"
+
+      - name: Notarizar (opcional)
+        if: env.HAS_NOTARY == 'true' && github.event_name == 'release'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: scripts/notarize.sh "build/Umbral-${{ steps.version.outputs.version }}.dmg"
+
+      - name: ZIP de la app
+        run: |
+          cd build
+          ditto -c -k --sequesterRsrc --keepParent Umbral.app "Umbral-${{ steps.version.outputs.version }}-app.zip"
+
+      - name: Subir artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: Umbral-${{ steps.version.outputs.version }}
+          path: |
+            build/Umbral-*.dmg
+            build/Umbral-*.dmg.sha256
+            build/Umbral-*-app.zip
+          if-no-files-found: error
+
+      - name: Adjuntar a la versión publicada
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" build/Umbral-*.dmg build/Umbral-*.dmg.sha256 build/Umbral-*-app.zip --repo "$GITHUB_REPOSITORY" --clobber

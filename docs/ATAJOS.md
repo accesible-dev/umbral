@@ -1,0 +1,78 @@
+# Atajos de teclado de Umbral
+
+En macOS, Opción es la tecla Alt del teclado del Mac. Ninguno de los atajos de Umbral usa Control y Opción a la vez, porque esa combinación es la de VoiceOver.
+
+## Aplicación (menú Archivo y Ayuda)
+
+| Acción | Atajo |
+|---|---|
+| Nueva máquina con Windows 11 | Comando-N |
+| Importar máquina o copia de seguridad | Mayúsculas-Comando-I |
+| Mostrar la máquina en el Finder | Mayúsculas-Comando-R |
+| Eliminar máquina | Comando-Borrar |
+| Ajustes de Umbral | Comando-Coma |
+| Ayuda de Umbral | Comando-? (Mayúsculas-Comando-Barra) |
+| Silenciar avisos hablados | Control-Comando-Punto |
+
+Exportar copia de seguridad, Clonar, Buscar actualizaciones y Guardar diagnóstico están en los menús, sin atajo.
+
+## Menú Máquina
+
+| Acción | Atajo |
+|---|---|
+| Iniciar o reanudar | Comando-R |
+| Mostrar Windows (abrir la consola) | Comando-Intro |
+| Pausar | Opción-Comando-P |
+| Apagar (ordenado) | Opción-Comando-Punto |
+| Forzar apagado | Mayúsculas-Opción-Comando-Punto |
+| Reiniciar | Opción-Comando-R |
+| Enviar Control-Alt-Supr | Opción-Comando-Borrar |
+| Activar o desactivar el Narrador | Opción-Comando-N |
+| Escribir el portapapeles del Mac en Windows | Opción-Comando-V |
+| Leer estado | Opción-Comando-I |
+| Abrir aplicación de Windows | Opción-Comando-O |
+| Enviar archivos a Windows | Opción-Comando-A |
+| Abrir disco de intercambio en el Mac | Opción-Comando-E |
+| Enviar disco de intercambio a Windows | Opción-Comando-W |
+| Dispositivos USB | Opción-Comando-U |
+| Instantáneas | Mayúsculas-Comando-S |
+| Configuración de la máquina | Opción-Comando-Coma |
+
+## Consola de Windows (personalizables en Ajustes)
+
+| Acción | Atajo por defecto |
+|---|---|
+| Enviar el teclado a Windows | Control-Comando-E |
+| Devolver el teclado al Mac | Control-Comando-Escape |
+| (Con el teclado en el Mac) Intro o Espacio sobre la vista | Explica cómo capturar |
+
+## Dentro de Windows (teclado capturado)
+
+| Tecla del Mac | Llega a Windows como |
+|---|---|
+| Comando | Tecla Windows (se puede cambiar a Alt en la configuración) |
+| Opción | Alt (Opción derecha: Alt Gr) |
+| Bloq Mayús | Insertar: tecla del lector de pantalla (se puede desactivar) |
+| Control | Control |
+| Función-Borrar | Suprimir |
+| Función-Flechas | Inicio, Fin, Re Pág, Av Pág |
+| Control-Comando-Intro | Control-Windows-Intro (Narrador) |
+| Tecla de menú contextual o Mayúsculas-F10 | Menú contextual |
+
+## Dentro de Windows (atajos de Umbral)
+
+| Acción | Atajo |
+|---|---|
+| Abrir en el navegador del Mac el enlace copiado | Control-Alt-Mayúsculas-M |
+
+## Reservados por macOS
+
+Comando-Tab, Comando-Espacio, Comando-F5 (VoiceOver), Control-Flechas (Mission Control, si está activado) y las teclas de brillo y volumen no llegan a Windows. Gracias a eso siempre se puede volver al Mac.
+
+## Asistente de creación
+
+| Acción | Atajo |
+|---|---|
+| Siguiente / Crear e instalar | Intro |
+| Atrás | Comando-Corchete izquierdo |
+| Cancelar | Escape |

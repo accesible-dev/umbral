@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: MIT
+import AppKit
+import UmbralCore
+
+/// Vista que recibe el teclado y lo reenvía a Windows.
+///
+/// - Sin capturar: funciona como una vista normal de macOS; VoiceOver la
+///   lee como "Pantalla de Windows" con su estado. El atajo de captura
+///   (por defecto Control-Comando-E) envía el teclado a Windows.
+/// - Capturado: todas las teclas, incluidas las combinaciones con Comando
+///   (que llega como tecla Windows), van a Windows. Solo el atajo de
+///   liberación (por defecto Control-Comando-Escape) vuelve al Mac.
+///
+/// macOS se reserva algunas combinaciones (Comando-Tab, Comando-Espacio,
+/// Control-flechas de Mission Control, Comando-F5 de VoiceOver); esas
+/// siguen funcionando en el Mac, lo que garantiza poder salir siempre.
+@MainActor
+final class KeyCaptureView: NSView {
+    weak var machine: MachineController?
+    var onCaptureChanged: ((Bool) -> Void)?
+    var guestScreenSize: NSSize = .zero
+    private(set) var isCaptured = false
+    private var modifierDown: [UInt16: Bool] = [:]
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        setAccessibilityLabel(L10n.tr("console.view.label"))
+        setAccessibilityHelp(L10n.tr("console.view.help"))
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.black.cgColor
+        registerForDraggedTypes([.fileURL])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) no se usa") }
+
+    // MARK: Arrastrar archivos a Windows
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        machine?.config.fileSharing == true ? .copy : []
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let urls = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self],
+                                                         options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        guard !urls.isEmpty, let machine else { return false }
+        machine.sendFilesToWindows(urls)
+        return true
+    }
+
+    override var acceptsFirstResponder: Bool { true }
+    override var canBecomeKeyView: Bool { true }
+
+    override func becomeFirstResponder() -> Bool {
+        let ok = super.becomeFirstResponder()
+        return ok
+    }
+
+    override func resignFirstResponder() -> Bool {
+        if isCaptured { release(announce: false) }
+        return super.resignFirstResponder()
+    }
+
+    // MARK: Captura
+
+    func capture() {
+        guard let machine else { return }
+        guard machine.isRunning else {
+            Announcer.shared.say(L10n.tr("announce.needsRunning"), kind: .warning)
+            return
+        }
+        window?.makeFirstResponder(self)
+        isCaptured = true
+        modifierDown.removeAll()
+        if machine.config.capsLockAsInsert {
+            Task { await KeyboardRemapper.shared.activate() }
+        }
+        onCaptureChanged?(true)
+        let voHint = NSWorkspace.shared.isVoiceOverEnabled ? " " + L10n.tr("console.voHint") : ""
+        Announcer.shared.say(L10n.tr("console.captured %@", Preferences.shared.releaseChord.spokenName) + voHint, kind: .success)
+    }
+
+    func release(announce: Bool = true) {
+        guard isCaptured else { return }
+        isCaptured = false
+        machine?.releaseAllKeys()
+        modifierDown.removeAll()
+        Task { await KeyboardRemapper.shared.deactivate() }
+        onCaptureChanged?(false)
+        if announce {
+            let voHint = NSWorkspace.shared.isVoiceOverEnabled ? "" : " " + L10n.tr("console.voOnHint")
+            Announcer.shared.say(L10n.tr("console.released") + voHint, kind: .success)
+        }
+    }
+
+    private func modifiers(of event: NSEvent) -> KeyChord.Modifiers {
+        var m: KeyChord.Modifiers = []
+        let f = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if f.contains(.control) { m.insert(.control) }
+        if f.contains(.option) { m.insert(.option) }
+        if f.contains(.shift) { m.insert(.shift) }
+        if f.contains(.command) { m.insert(.command) }
+        return m
+    }
+
+    private func matches(_ event: NSEvent, _ chord: KeyChord) -> Bool {
+        guard modifiers(of: event) == chord.modifiers else { return false }
+        if event.keyCode == chord.keyCode { return true }
+        // Algunos escritorios remotos (TeamViewer) envían la letra con otro
+        // código de tecla; en ese caso se compara el carácter.
+        if let expected = KeyMapper.qcode(for: chord.keyCode, commandAsWindows: true),
+           expected.count == 1,
+           let typed = event.charactersIgnoringModifiers?.lowercased(), typed == expected {
+            return true
+        }
+        return false
+    }
+
+    private func qcode(_ keyCode: UInt16) -> String? {
+        KeyMapper.qcode(for: keyCode, commandAsWindows: machine?.config.commandAsWindowsKey ?? true)
+    }
+
+    // MARK: Eventos de teclado
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard window?.firstResponder === self, event.type == .keyDown else {
+            return super.performKeyEquivalent(with: event)
+        }
+        if !isCaptured {
+            // Diagnóstico: qué combinación llega (nunca se registra con el teclado capturado).
+            Log.info("Consola: combinación recibida (tecla \(event.keyCode), carácter «\(event.charactersIgnoringModifiers ?? "")», modificadores \(modifiers(of: event).rawValue))")
+            if matches(event, Preferences.shared.captureChord) { capture(); return true }
+            return super.performKeyEquivalent(with: event)
+        }
+        if matches(event, Preferences.shared.releaseChord) { release(); return true }
+        // Combinaciones con Comando: AppKit no envía keyUp mientras Comando
+        // está pulsado, así que se envía la pulsación completa.
+        if event.modifierFlags.contains(.command), let code = qcode(event.keyCode) {
+            machine?.sendKey(qcode: code, down: true)
+            machine?.sendKey(qcode: code, down: false)
+            return true
+        }
+        return false
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if !isCaptured {
+            if !modifiers(of: event).isEmpty {
+                Log.info("Consola: tecla con modificadores (tecla \(event.keyCode), modificadores \(modifiers(of: event).rawValue))")
+            }
+            if matches(event, Preferences.shared.captureChord) { capture(); return }
+            if event.keyCode == 0x24 || event.keyCode == 0x31 {
+                // Intro o espacio en la vista sin capturar: explica qué hacer.
+                Announcer.shared.say(L10n.tr("console.howToCapture %@", Preferences.shared.captureChord.spokenName))
+                return
+            }
+            super.keyDown(with: event)
+            return
+        }
+        if matches(event, Preferences.shared.releaseChord) { release(); return }
+        guard let code = qcode(event.keyCode) else { return }
+        machine?.sendKey(qcode: code, down: true)
+    }
+
+    override func keyUp(with event: NSEvent) {
+        guard isCaptured else { super.keyUp(with: event); return }
+        guard let code = qcode(event.keyCode) else { return }
+        machine?.sendKey(qcode: code, down: false)
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        guard isCaptured else { super.flagsChanged(with: event); return }
+        let keyCode = event.keyCode
+        guard let code = qcode(keyCode) else { return }
+        let flags = event.modifierFlags
+        let down: Bool
+        switch keyCode {
+        case 0x38, 0x3C: down = flags.contains(.shift) && !(modifierDown[keyCode] ?? false)
+        case 0x3B, 0x3E: down = flags.contains(.control) && !(modifierDown[keyCode] ?? false)
+        case 0x3A, 0x3D: down = flags.contains(.option) && !(modifierDown[keyCode] ?? false)
+        case 0x37, 0x36: down = flags.contains(.command) && !(modifierDown[keyCode] ?? false)
+        case 0x39:
+            // Bloq Mayús sin reasignar: macOS solo avisa al cambiar el estado.
+            machine?.sendKey(qcode: code, down: true)
+            machine?.sendKey(qcode: code, down: false)
+            return
+        default:
+            down = !(modifierDown[keyCode] ?? false)
+        }
+        modifierDown[keyCode] = down
+        machine?.sendKey(qcode: code, down: down)
+    }
+
+    // MARK: Ratón (ayuda visual)
+
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        guard isCaptured || event.clickCount >= 1, let machine, machine.isRunning,
+              let point = imagePoint(for: event) else { return }
+        Task { try? await machine.qmp?.absoluteClick(x: point.x, y: point.y) }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        guard let machine, machine.isRunning, let point = imagePoint(for: event) else { return }
+        Task { try? await machine.qmp?.absoluteClick(x: point.x, y: point.y, button: "right") }
+    }
+
+    /// Convierte el punto del clic a coordenadas absolutas de QEMU (0–32767)
+    /// teniendo en cuenta que la imagen se escala manteniendo la proporción.
+    private func imagePoint(for event: NSEvent) -> (x: Int, y: Int)? {
+        guard guestScreenSize.width > 0, guestScreenSize.height > 0 else { return nil }
+        let p = convert(event.locationInWindow, from: nil)
+        let scale = min(bounds.width / guestScreenSize.width, bounds.height / guestScreenSize.height)
+        let w = guestScreenSize.width * scale, h = guestScreenSize.height * scale
+        let ox = (bounds.width - w) / 2, oy = (bounds.height - h) / 2
+        let rx = (p.x - ox) / w
+        let ry = 1 - (p.y - oy) / h   // AppKit tiene el origen abajo
+        guard (0...1).contains(rx), (0...1).contains(ry) else { return nil }
+        return (Int(rx * 32767), Int(ry * 32767))
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        // VO-Espacio sobre la vista captura el teclado.
+        if !isCaptured { capture() }
+        return true
+    }
+}

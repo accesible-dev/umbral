@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Derechos de la aplicación principal (sin sandbox: Umbral ejecuta QEMU,
+  hdiutil y qemu-img). Con el entorno de ejecución reforzado (notarización)
+  solo se pide acceso al micrófono, que Windows puede usar a través de QEMU.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+</dict>
+</plist>

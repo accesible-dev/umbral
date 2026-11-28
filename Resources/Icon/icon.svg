@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f3b73"/>
+      <stop offset="1" stop-color="#0d1b36"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#ffb347"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
+  <!-- Puerta abierta (umbral) con luz -->
+  <path d="M352 800 V300 Q352 230 422 230 H602 Q672 230 672 300 V800 Z" fill="#0a1328"/>
+  <path d="M392 800 V318 Q392 270 440 270 H584 Q632 270 632 318 V800 Z" fill="url(#light)"/>
+  <!-- Cuatro paneles (ventana) dentro de la luz -->
+  <g fill="#1f3b73" opacity="0.85">
+    <rect x="452" y="400" width="52" height="52" rx="6"/>
+    <rect x="520" y="400" width="52" height="52" rx="6"/>
+    <rect x="452" y="468" width="52" height="52" rx="6"/>
+    <rect x="520" y="468" width="52" height="52" rx="6"/>
+  </g>
+  <!-- Escalón del umbral -->
+  <rect x="300" y="800" width="424" height="44" rx="12" fill="#ffd27a"/>
+</svg>

@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: MIT
+import AppKit
+import UmbralCore
+
+/// Ventana "Windows – <nombre>": recibe el teclado para Windows y muestra
+/// una imagen de la pantalla (actualizada una vez por segundo) para
+/// quien pueda verla.
+@MainActor
+final class ConsoleWindowController: NSWindowController, NSWindowDelegate {
+    let machine: MachineController
+    let captureView: KeyCaptureView
+    private let statusLabel = NSTextField(labelWithString: "")
+    /// Botón accesible para capturar el teclado sin depender del atajo
+    /// (algunas conexiones remotas o teclados no envían Control-Comando-E).
+    private lazy var captureButton = NSButton(title: L10n.tr("console.captureButton"), target: self, action: #selector(captureFromButton))
+    private let imageView = NSImageView()
+    private var refreshTimer: Timer?
+    private let shotURL: URL
+    var onClose: (() -> Void)?
+
+    init(machine: MachineController) {
+        self.machine = machine
+        self.captureView = KeyCaptureView(frame: .zero)
+        self.shotURL = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("umbral-\(machine.id.uuidString.prefix(8)).png")
+
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1024, height: 700),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                              backing: .buffered, defer: false)
+        window.title = L10n.tr("console.title %@", machine.name)
+        window.collectionBehavior.insert(.fullScreenPrimary)
+        window.setFrameAutosaveName("UmbralConsole-\(machine.id.uuidString)")
+        super.init(window: window)
+        window.delegate = self
+        buildContent()
+        captureView.machine = machine
+        captureView.onCaptureChanged = { [weak self] captured in self?.captureChanged(captured) }
+        captureChanged(false)
+        window.initialFirstResponder = captureView
+        startRefreshing()
+        if Preferences.shared.captureOnConsoleOpen {
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                self?.captureView.capture()
+            }
+        }
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) no se usa") }
+
+    private func buildContent() {
+        guard let content = window?.contentView else { return }
+        statusLabel.translatesAutoresizingMaskIntoConstraints = false
+        statusLabel.font = .systemFont(ofSize: 14, weight: .semibold)
+        statusLabel.lineBreakMode = .byWordWrapping
+        statusLabel.maximumNumberOfLines = 3
+        statusLabel.setAccessibilityRole(.staticText)
+
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.imageScaling = .scaleProportionallyUpOrDown
+        imageView.setAccessibilityLabel(L10n.tr("console.image"))
+        imageView.setAccessibilityElement(false) // No aporta a VoiceOver; la imagen es para ayuda visual.
+
+        captureView.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(statusLabel)
+        captureButton.translatesAutoresizingMaskIntoConstraints = false
+        captureButton.bezelStyle = .rounded
+        captureButton.setAccessibilityHelp(L10n.tr("console.captureButton.help"))
+        content.addSubview(captureButton)
+        content.addSubview(captureView)
+        captureView.addSubview(imageView)
+
+        NSLayoutConstraint.activate([
+            statusLabel.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
+            statusLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 14),
+            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: captureButton.leadingAnchor, constant: -10),
+            captureButton.centerYAnchor.constraint(equalTo: statusLabel.centerYAnchor),
+            captureButton.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -14),
+            captureView.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 8),
+            captureView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            captureView.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            captureView.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+            imageView.topAnchor.constraint(equalTo: captureView.topAnchor),
+            imageView.leadingAnchor.constraint(equalTo: captureView.leadingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: captureView.trailingAnchor),
+            imageView.bottomAnchor.constraint(equalTo: captureView.bottomAnchor)
+        ])
+    }
+
+    @objc private func captureFromButton() {
+        captureView.capture()
+    }
+
+    /// Captura el teclado (desde el menú Máquina o el botón).
+    func captureKeyboard() {
+        window?.makeKeyAndOrderFront(nil)
+        captureView.capture()
+    }
+
+    private func captureChanged(_ captured: Bool) {
+        captureButton.isHidden = captured
+        let prefs = Preferences.shared
+        let text: String
+        if captured {
+            text = L10n.tr("console.status.captured %@", prefs.releaseChord.spokenName)
+        } else {
+            text = L10n.tr("console.status.released %@", prefs.captureChord.spokenName)
+        }
+        statusLabel.stringValue = text
+        captureView.setAccessibilityValue(captured ? L10n.tr("console.value.captured") : L10n.tr("console.value.released"))
+    }
+
+    private func startRefreshing() {
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in await self?.refreshImage() }
+        }
+    }
+
+    private func refreshImage() async {
+        guard let window, window.isVisible, window.occlusionState.contains(.visible),
+              machine.isRunning, machine.config.displayMode == .umbralConsole else { return }
+        do {
+            try await machine.screenshot(to: shotURL)
+            if let image = NSImage(contentsOf: shotURL) {
+                imageView.image = image
+                captureView.guestScreenSize = image.size
+            }
+        } catch {
+            // Sin imagen (por ejemplo, durante un reinicio): no es un error para el usuario.
+        }
+    }
+
+    func machineStopped() {
+        captureView.release(announce: false)
+        statusLabel.stringValue = L10n.tr("console.status.stopped")
+        captureButton.isHidden = true
+        imageView.image = nil
+    }
+
+    /// La máquina se volvió a encender con la consola ya abierta.
+    func machineStarted() {
+        captureChanged(captureView.isCaptured)
+    }
+
+    // MARK: NSWindowDelegate
+
+    func windowDidResignKey(_ notification: Notification) {
+        // Otra ventana tomó el teclado: se sueltan todas las teclas para que
+        // ninguna quede "pulsada" dentro de Windows.
+        if captureView.isCaptured {
+            captureView.release(announce: false)
+            Announcer.shared.say(L10n.tr("console.lostFocus"), kind: .warning)
+        }
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        captureView.release(announce: false)
+        refreshTimer?.invalidate()
+        refreshTimer = nil
+        try? FileManager.default.removeItem(at: shotURL)
+        onClose?()
+    }
+}

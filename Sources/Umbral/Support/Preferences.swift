@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: MIT
+import Foundation
+import Combine
+import UmbralCore
+
+/// Preferencias generales de la aplicación (Umbral > Ajustes).
+final class Preferences: ObservableObject {
+    static let shared = Preferences()
+    private let d = UserDefaults.standard
+
+    @Published var speakWhenVoiceOverOff: Bool { didSet { d.set(speakWhenVoiceOverOff, forKey: "speakWhenVoiceOverOff") } }
+    @Published var playSounds: Bool { didSet { d.set(playSounds, forKey: "playSounds") } }
+    @Published var announceClipboard: Bool { didSet { d.set(announceClipboard, forKey: "announceClipboard") } }
+    @Published var announceProgressEvery: Int { didSet { d.set(announceProgressEvery, forKey: "announceProgressEvery") } }
+    @Published var openConsoleOnStart: Bool { didSet { d.set(openConsoleOnStart, forKey: "openConsoleOnStart") } }
+    @Published var captureOnConsoleOpen: Bool { didSet { d.set(captureOnConsoleOpen, forKey: "captureOnConsoleOpen") } }
+    @Published var checkUpdatesAtLaunch: Bool { didSet { d.set(checkUpdatesAtLaunch, forKey: "checkUpdatesAtLaunch") } }
+    @Published var autoInstallUpdates: Bool { didSet { d.set(autoInstallUpdates, forKey: "autoInstallUpdates") } }
+    @Published var speechRate: Float { didSet { d.set(speechRate, forKey: "speechRate") } }
+    @Published var releaseChord: KeyChord { didSet { save(releaseChord, "releaseChord") } }
+    @Published var captureChord: KeyChord { didSet { save(captureChord, "captureChord") } }
+
+    private init() {
+        d.register(defaults: [
+            "speakWhenVoiceOverOff": true,
+            "playSounds": true,
+            "announceClipboard": true,
+            "announceProgressEvery": 10,
+            "openConsoleOnStart": true,
+            "captureOnConsoleOpen": false,
+            "checkUpdatesAtLaunch": true,
+            "autoInstallUpdates": true,
+            "speechRate": 0.55
+        ])
+        speakWhenVoiceOverOff = d.bool(forKey: "speakWhenVoiceOverOff")
+        playSounds = d.bool(forKey: "playSounds")
+        announceClipboard = d.bool(forKey: "announceClipboard")
+        announceProgressEvery = d.integer(forKey: "announceProgressEvery")
+        openConsoleOnStart = d.bool(forKey: "openConsoleOnStart")
+        captureOnConsoleOpen = d.bool(forKey: "captureOnConsoleOpen")
+        checkUpdatesAtLaunch = d.bool(forKey: "checkUpdatesAtLaunch")
+        autoInstallUpdates = d.bool(forKey: "autoInstallUpdates")
+        speechRate = d.float(forKey: "speechRate")
+        releaseChord = Preferences.load("releaseChord") ?? .defaultRelease
+        captureChord = Preferences.load("captureChord") ?? .defaultCapture
+    }
+
+    private func save(_ chord: KeyChord, _ key: String) {
+        if let data = try? JSONEncoder().encode(chord) { d.set(data, forKey: key) }
+    }
+
+    private static func load(_ key: String) -> KeyChord? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(KeyChord.self, from: data)
+    }
+
+    func resetShortcuts() {
+        releaseChord = .defaultRelease
+        captureChord = .defaultCapture
+    }
+}
