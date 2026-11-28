@@ -110,9 +110,22 @@ final class ConsoleWindowController: NSWindowController, NSWindowDelegate {
         captureView.setAccessibilityValue(captured ? L10n.tr("console.value.captured") : L10n.tr("console.value.released"))
     }
 
+    /// La imagen se pide cada segundo, pero solo se captura según la
+    /// preferencia: cada captura detiene QEMU un instante (y el sonido).
+    private var lastShot = Date.distantPast
+
     private func startRefreshing() {
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
-            Task { @MainActor in await self?.refreshImage() }
+            Task { @MainActor in
+                guard let self else { return }
+                guard let every = Preferences.shared.effectiveScreenRefresh else {
+                    if self.imageView.image != nil { self.imageView.image = nil }
+                    return
+                }
+                guard Date().timeIntervalSince(self.lastShot) >= every - 0.1 else { return }
+                self.lastShot = Date()
+                await self.refreshImage()
+            }
         }
     }
 

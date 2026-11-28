@@ -39,6 +39,17 @@ struct PreferencesView: View {
                 Toggle(L10n.tr("prefs.captureOnOpen"), isOn: $prefs.captureOnConsoleOpen)
             }
 
+            Section(L10n.tr("prefs.screen")) {
+                Picker(L10n.tr("prefs.screenRefresh"), selection: $prefs.screenRefreshSeconds) {
+                    Text(L10n.tr("prefs.screenRefresh.auto")).tag(-1)
+                    Text(L10n.tr("prefs.screenRefresh.never")).tag(0)
+                    Text(L10n.tr("prefs.screenRefresh.every %ld", 1)).tag(1)
+                    Text(L10n.tr("prefs.screenRefresh.every %ld", 2)).tag(2)
+                    Text(L10n.tr("prefs.screenRefresh.every %ld", 5)).tag(5)
+                }
+                Text(L10n.tr("prefs.screenRefresh.help")).font(.callout).foregroundStyle(.secondary)
+            }
+
             Section(L10n.tr("prefs.startup")) {
                 Toggle(L10n.tr("prefs.openAtLogin"), isOn: Binding(
                     get: { openAtLogin },

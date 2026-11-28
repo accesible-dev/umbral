@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import Foundation
+import AppKit
 import Combine
 import UmbralCore
 
@@ -17,6 +18,19 @@ final class Preferences: ObservableObject {
     @Published var checkUpdatesAtLaunch: Bool { didSet { d.set(checkUpdatesAtLaunch, forKey: "checkUpdatesAtLaunch") } }
     @Published var autoInstallUpdates: Bool { didSet { d.set(autoInstallUpdates, forKey: "autoInstallUpdates") } }
     @Published var speechRate: Float { didSet { d.set(speechRate, forKey: "speechRate") } }
+    /// Cada cuántos segundos se actualiza la imagen de Windows en la consola:
+    /// -1 automático (sin imagen con VoiceOver activo), 0 nunca.
+    /// Cada captura detiene QEMU un instante y puede cortar el sonido.
+    @Published var screenRefreshSeconds: Int { didSet { d.set(screenRefreshSeconds, forKey: "screenRefreshSeconds") } }
+
+    /// Intervalo efectivo (nil = no actualizar la imagen).
+    var effectiveScreenRefresh: TimeInterval? {
+        switch screenRefreshSeconds {
+        case ..<0: return NSWorkspace.shared.isVoiceOverEnabled ? nil : 2
+        case 0: return nil
+        default: return TimeInterval(screenRefreshSeconds)
+        }
+    }
     @Published var releaseChord: KeyChord { didSet { save(releaseChord, "releaseChord") } }
     @Published var captureChord: KeyChord { didSet { save(captureChord, "captureChord") } }
 
@@ -30,7 +44,8 @@ final class Preferences: ObservableObject {
             "captureOnConsoleOpen": false,
             "checkUpdatesAtLaunch": true,
             "autoInstallUpdates": true,
-            "speechRate": 0.55
+            "speechRate": 0.55,
+            "screenRefreshSeconds": -1
         ])
         speakWhenVoiceOverOff = d.bool(forKey: "speakWhenVoiceOverOff")
         playSounds = d.bool(forKey: "playSounds")
@@ -41,6 +56,7 @@ final class Preferences: ObservableObject {
         checkUpdatesAtLaunch = d.bool(forKey: "checkUpdatesAtLaunch")
         autoInstallUpdates = d.bool(forKey: "autoInstallUpdates")
         speechRate = d.float(forKey: "speechRate")
+        screenRefreshSeconds = d.integer(forKey: "screenRefreshSeconds")
         releaseChord = Preferences.load("releaseChord") ?? .defaultRelease
         captureChord = Preferences.load("captureChord") ?? .defaultCapture
     }

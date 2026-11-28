@@ -283,6 +283,12 @@
 "prefs.progressEvery" = "Anunciar el progreso de las descargas";
 "prefs.releaseShortcut" = "Atajo para devolver el teclado al Mac";
 "prefs.resetShortcuts" = "Restablecer atajos";
+"prefs.screen" = "Imagen de Windows";
+"prefs.screenRefresh" = "Actualizar la imagen de Windows en la consola";
+"prefs.screenRefresh.auto" = "Automático (sin imagen si VoiceOver está activo)";
+"prefs.screenRefresh.every %ld" = "Cada %ld segundos";
+"prefs.screenRefresh.help" = "Cada vez que Umbral toma la imagen, Windows se detiene un instante y el sonido puede cortarse. Si no necesitas ver la pantalla, deja Automático o Nunca.";
+"prefs.screenRefresh.never" = "Nunca";
 "prefs.shortcut.help" = "Los atajos deben tener al menos dos modificadores y no pueden usar Control y Opción juntos (los usa VoiceOver).";
 "prefs.shortcutsReset" = "Atajos restablecidos.";
 "prefs.sounds" = "Sonidos de aviso";

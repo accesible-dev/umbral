@@ -283,6 +283,12 @@
 "prefs.progressEvery" = "Announce download progress";
 "prefs.releaseShortcut" = "Shortcut to return keyboard to the Mac";
 "prefs.resetShortcuts" = "Reset shortcuts";
+"prefs.screen" = "Windows picture";
+"prefs.screenRefresh" = "Update the Windows picture in the console";
+"prefs.screenRefresh.auto" = "Automatic (no picture when VoiceOver is on)";
+"prefs.screenRefresh.every %ld" = "Every %ld seconds";
+"prefs.screenRefresh.help" = "Each time Umbral takes the picture, Windows stops for an instant and sound may break up. If you don't need to see the screen, keep Automatic or Never.";
+"prefs.screenRefresh.never" = "Never";
 "prefs.shortcut.help" = "Shortcuts need at least two modifiers and can't use Control and Option together (VoiceOver uses them).";
 "prefs.shortcutsReset" = "Shortcuts reset.";
 "prefs.sounds" = "Alert sounds";
