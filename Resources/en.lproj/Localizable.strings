@@ -105,7 +105,7 @@
 "console.captured %@" = "Keyboard in Windows. To return to the Mac press %@.";
 "console.howToCapture %@" = "To send the keyboard to Windows press %@.";
 "console.image" = "Windows screen image";
-"console.lostFocus" = "Another window took the keyboard. The keyboard is back on the Mac.";
+"console.lostFocus" = "The keyboard is back on the Mac because another window took over. When you return to the Windows window, the keyboard goes back to Windows.";
 "console.released" = "Keyboard on the Mac.";
 "console.status.captured %@" = "The keyboard is in Windows. Press %@ to return it to the Mac.";
 "console.status.released %@" = "The keyboard is on the Mac. Press %@ to send it to Windows.";
@@ -281,6 +281,7 @@
 "prefs.openConsole" = "Show Windows when an installed machine starts";
 "prefs.privacy" = "Umbral collects no data. Updates are downloaded from the public GitHub releases page and verified (SHA-256, identifier, version and signature) before installing.";
 "prefs.progressEvery" = "Announce download progress";
+"prefs.recaptureOnReturn" = "When returning to the Windows window, send the keyboard back if it was lost without asking";
 "prefs.releaseShortcut" = "Shortcut to return keyboard to the Mac";
 "prefs.resetShortcuts" = "Reset shortcuts";
 "prefs.screen" = "Windows picture";

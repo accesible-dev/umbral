@@ -105,7 +105,7 @@
 "console.captured %@" = "Teclado en Windows. Para volver al Mac pulsa %@.";
 "console.howToCapture %@" = "Para enviar el teclado a Windows pulsa %@.";
 "console.image" = "Imagen de la pantalla de Windows";
-"console.lostFocus" = "Otra ventana ha tomado el teclado. El teclado vuelve al Mac.";
+"console.lostFocus" = "El teclado ha vuelto al Mac porque otra ventana tomó el control. Al volver a la ventana de Windows, el teclado volverá a Windows.";
 "console.released" = "Teclado en el Mac.";
 "console.status.captured %@" = "El teclado está en Windows. Pulsa %@ para devolverlo al Mac.";
 "console.status.released %@" = "El teclado está en el Mac. Pulsa %@ para enviarlo a Windows.";
@@ -281,6 +281,7 @@
 "prefs.openConsole" = "Mostrar Windows al iniciar una máquina instalada";
 "prefs.privacy" = "Umbral no recopila datos. Las actualizaciones se descargan de la página pública de versiones en GitHub y se comprueban (suma SHA-256, identificador, versión y firma) antes de instalarse.";
 "prefs.progressEvery" = "Anunciar el progreso de las descargas";
+"prefs.recaptureOnReturn" = "Al volver a la ventana de Windows, enviarle el teclado de nuevo si se perdió sin pedirlo";
 "prefs.releaseShortcut" = "Atajo para devolver el teclado al Mac";
 "prefs.resetShortcuts" = "Restablecer atajos";
 "prefs.screen" = "Imagen de Windows";

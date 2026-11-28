@@ -35,6 +35,9 @@ final class ConsoleWindowController: NSWindowController, NSWindowDelegate {
         buildContent()
         captureView.machine = machine
         captureView.onCaptureChanged = { [weak self] captured in self?.captureChanged(captured) }
+        captureView.onFocusLost = {
+            Announcer.shared.say(L10n.tr("console.lostFocus"), kind: .warning)
+        }
         captureChanged(false)
         window.initialFirstResponder = captureView
         startRefreshing()
@@ -162,7 +165,20 @@ final class ConsoleWindowController: NSWindowController, NSWindowDelegate {
         // ninguna quede "pulsada" dentro de Windows.
         if captureView.isCaptured {
             captureView.release(announce: false)
+            captureView.releasedByFocusLoss = true
             Announcer.shared.say(L10n.tr("console.lostFocus"), kind: .warning)
+        }
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        // Al volver a la ventana de Windows, el teclado vuelve a Windows si
+        // se perdió sin pedirlo.
+        guard captureView.releasedByFocusLoss, Preferences.shared.recaptureOnReturn,
+              machine.isRunning else { return }
+        // Se espera a que macOS termine de cambiar de ventana.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, self.window?.isKeyWindow == true, self.captureView.releasedByFocusLoss else { return }
+            self.captureView.capture()
         }
     }
 

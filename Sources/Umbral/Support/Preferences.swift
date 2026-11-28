@@ -18,6 +18,8 @@ final class Preferences: ObservableObject {
     @Published var checkUpdatesAtLaunch: Bool { didSet { d.set(checkUpdatesAtLaunch, forKey: "checkUpdatesAtLaunch") } }
     @Published var autoInstallUpdates: Bool { didSet { d.set(autoInstallUpdates, forKey: "autoInstallUpdates") } }
     @Published var speechRate: Float { didSet { d.set(speechRate, forKey: "speechRate") } }
+    /// Devolver el teclado a Windows al volver a su ventana si se perdió sin pedirlo.
+    @Published var recaptureOnReturn: Bool { didSet { d.set(recaptureOnReturn, forKey: "recaptureOnReturn") } }
     /// Cada cuántos segundos se actualiza la imagen de Windows en la consola:
     /// -1 automático (sin imagen con VoiceOver activo), 0 nunca.
     /// Cada captura detiene QEMU un instante y puede cortar el sonido.
@@ -45,7 +47,8 @@ final class Preferences: ObservableObject {
             "checkUpdatesAtLaunch": true,
             "autoInstallUpdates": true,
             "speechRate": 0.55,
-            "screenRefreshSeconds": -1
+            "screenRefreshSeconds": -1,
+            "recaptureOnReturn": true
         ])
         speakWhenVoiceOverOff = d.bool(forKey: "speakWhenVoiceOverOff")
         playSounds = d.bool(forKey: "playSounds")
@@ -57,6 +60,7 @@ final class Preferences: ObservableObject {
         autoInstallUpdates = d.bool(forKey: "autoInstallUpdates")
         speechRate = d.float(forKey: "speechRate")
         screenRefreshSeconds = d.integer(forKey: "screenRefreshSeconds")
+        recaptureOnReturn = d.bool(forKey: "recaptureOnReturn")
         releaseChord = Preferences.load("releaseChord") ?? .defaultRelease
         captureChord = Preferences.load("captureChord") ?? .defaultCapture
     }

@@ -20,6 +20,11 @@ final class KeyCaptureView: NSView {
     var onCaptureChanged: ((Bool) -> Void)?
     var guestScreenSize: NSSize = .zero
     private(set) var isCaptured = false
+    /// El teclado volvió al Mac sin que la persona lo pidiera (otra ventana,
+    /// Launchpad, una tecla de función del Mac…): se recupera al volver.
+    var releasedByFocusLoss = false
+    /// Avisa de que el teclado ha vuelto al Mac sin pedirlo.
+    var onFocusLost: (() -> Void)?
     private var modifierDown: [UInt16: Bool] = [:]
 
     override init(frame: NSRect) {
@@ -58,7 +63,11 @@ final class KeyCaptureView: NSView {
     }
 
     override func resignFirstResponder() -> Bool {
-        if isCaptured { release(announce: false) }
+        if isCaptured {
+            release(announce: false)
+            releasedByFocusLoss = true
+            onFocusLost?()
+        }
         return super.resignFirstResponder()
     }
 
@@ -72,6 +81,7 @@ final class KeyCaptureView: NSView {
         }
         window?.makeFirstResponder(self)
         isCaptured = true
+        releasedByFocusLoss = false
         modifierDown.removeAll()
         if machine.config.capsLockAsInsert {
             Task { await KeyboardRemapper.shared.activate() }
@@ -84,6 +94,7 @@ final class KeyCaptureView: NSView {
     func release(announce: Bool = true) {
         guard isCaptured else { return }
         isCaptured = false
+        releasedByFocusLoss = false
         machine?.releaseAllKeys()
         modifierDown.removeAll()
         Task { await KeyboardRemapper.shared.deactivate() }

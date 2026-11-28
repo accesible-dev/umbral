@@ -37,6 +37,7 @@ struct PreferencesView: View {
                 }
                 Toggle(L10n.tr("prefs.openConsole"), isOn: $prefs.openConsoleOnStart)
                 Toggle(L10n.tr("prefs.captureOnOpen"), isOn: $prefs.captureOnConsoleOpen)
+                Toggle(L10n.tr("prefs.recaptureOnReturn"), isOn: $prefs.recaptureOnReturn)
             }
 
             Section(L10n.tr("prefs.screen")) {
