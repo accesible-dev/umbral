@@ -134,12 +134,18 @@ public struct QEMUCommandBuilder {
         if config.audioEnabled {
             let micros = max(5, min(200, config.audioBufferMs)) * 1000
             a += ["-audiodev", "coreaudio,id=snd0,out.buffer-length=\(micros),in.buffer-length=\(micros)"]
-            a += ["-device", "usb-audio,bus=xhci.0,audiodev=snd0"]
-            // El usb-audio de QEMU solo reproduce: para el micrófono se añade
-            // un controlador HD Audio con entrada (hda-duplex).
-            if config.microphoneEnabled {
+            switch config.soundCard {
+            case .usb:
+                a += ["-device", "usb-audio,bus=xhci.0,audiodev=snd0"]
+                // El usb-audio de QEMU solo reproduce: para el micrófono se
+                // añade un controlador HD Audio con entrada (hda-duplex).
+                if config.microphoneEnabled {
+                    a += ["-device", "intel-hda,id=hda"]
+                    a += ["-device", "hda-duplex,bus=hda.0,audiodev=snd0"]
+                }
+            case .hda:
                 a += ["-device", "intel-hda,id=hda"]
-                a += ["-device", "hda-duplex,bus=hda.0,audiodev=snd0"]
+                a += ["-device", (config.microphoneEnabled ? "hda-duplex" : "hda-output") + ",bus=hda.0,audiodev=snd0"]
             }
         }
 

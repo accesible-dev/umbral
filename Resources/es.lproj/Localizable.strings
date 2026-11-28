@@ -339,6 +339,8 @@
 "settings.rollback" = "Modo deshacer (descartar los cambios al apagar)";
 "settings.rollback.help" = "Con el modo deshacer, todo lo que hagas en Windows se borra al apagarlo: vuelve siempre al mismo estado. Útil para probar programas. Guarda tus archivos en el Mac (con Enviar al Mac) antes de apagar.";
 "settings.saved" = "Configuración guardada.";
+"settings.soundCard" = "Tarjeta de sonido";
+"settings.soundCard.help" = "Si la voz del lector de pantalla se corta, prueba la otra tarjeta o sube el búfer de audio. Se aplica al volver a encender Windows.";
 "settings.startup" = "Arranque";
 "settings.title %@" = "Configuración de %@";
 "settings.tpm" = "TPM 2.0 virtual";
@@ -366,6 +368,8 @@
 "snapshots.restore" = "Restaurar";
 "snapshots.restored %@" = "Restaurada: %@.";
 "snapshots.title %@" = "Instantáneas de %@";
+"soundCard.hda" = "High Definition Audio";
+"soundCard.usb" = "Audio USB";
 "state.failed %@" = "Error: %@";
 "state.paused" = "En pausa";
 "state.running" = "Encendida";

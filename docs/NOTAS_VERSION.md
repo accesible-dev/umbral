@@ -1,15 +1,9 @@
-Umbral 1.0
+Umbral 1.1
 
-Primera versión estable de Umbral: Windows 11 para ARM en el Mac, accesible con VoiceOver de principio a fin.
+Corrección de errores:
 
-- Descarga Windows 11 ARM64 desde Microsoft, comprueba su integridad y lo instala sin ninguna interacción, anunciando cada paso.
-- El Narrador habla desde el primer inicio de sesión (o NVDA, que se instala solo).
-- Teclado en Windows con atajo, botón o menú; Comando como tecla Windows y Bloq Mayús como Insertar.
-- Portapapeles de texto e imágenes compartido en los dos sentidos, y enlaces de Windows que se abren en el navegador del Mac.
-- Envío de archivos y carpetas entre el Mac y Windows (también arrastrando a la ventana de Windows y con «Enviar a > Mac» dentro de Windows).
-- Abrir aplicaciones de Windows desde el Mac con una lista que se puede buscar, e imprimir en la impresora del Mac desde Windows.
-- Disco de intercambio, instantáneas (también automáticas al apagar), modo deshacer, copias de seguridad, clonación y varias máquinas.
-- Encendido automático al abrir Umbral, Umbral al iniciar sesión y hora de Windows sincronizada.
-- Actualizaciones automáticas desde GitHub.
-
-Lo que falta por probar en un Mac real y las limitaciones conocidas están en docs/FUNCIONALIDADES.md y docs/LIMITACIONES.md.
+- La voz del Narrador (y de cualquier lector de pantalla) se cortaba y hacía pausas de varios segundos. El búfer de audio pasa de 20 a 80 milisegundos; las máquinas ya creadas se ajustan solas al actualizar.
+- Nueva opción en Configuración, Avanzado: «Tarjeta de sonido» (Audio USB o High Definition Audio), por si la voz sigue cortándose en algún Mac.
+- La consola de Windows ya no dice «La máquina está apagada» cuando se vuelve a encender.
+- El agente de Windows puede actualizarse solo (antes sus archivos quedaban como de solo lectura).
+- El uso de procesador en «Leer estado» se leía mal en Macs en español.

@@ -90,6 +90,11 @@ struct MachineSettingsView: View {
                     }
                     .disabled(locked)
                     Toggle(L10n.tr("settings.tpm"), isOn: $draft.tpmEnabled).disabled(locked)
+                    Picker(L10n.tr("settings.soundCard"), selection: $draft.soundCard) {
+                        ForEach(SoundCard.allCases, id: \.self) { Text($0.localizedName).tag($0) }
+                    }
+                    .disabled(locked || !draft.audioEnabled)
+                    .accessibilityHint(L10n.tr("settings.soundCard.help"))
                     Stepper(value: $draft.audioBufferMs, in: 5...200, step: 5) {
                         Text(L10n.tr("settings.audioBuffer %ld", draft.audioBufferMs))
                     }
@@ -187,6 +192,7 @@ struct MachineSettingsView: View {
                 c.displayMode = d.displayMode
                 c.tpmEnabled = d.tpmEnabled
                 c.audioBufferMs = d.audioBufferMs
+                c.soundCard = d.soundCard
                 c.portForwards = d.portForwards
             }
         }

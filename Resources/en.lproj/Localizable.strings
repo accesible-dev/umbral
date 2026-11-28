@@ -339,6 +339,8 @@
 "settings.rollback" = "Undo mode (discard changes at shutdown)";
 "settings.rollback.help" = "With undo mode, everything you do in Windows is discarded at shutdown, so it always returns to the same state. Useful for trying programs. Save your files on the Mac (with Send to Mac) before shutting down.";
 "settings.saved" = "Settings saved.";
+"settings.soundCard" = "Sound card";
+"settings.soundCard.help" = "If the screen reader voice breaks up, try the other card or raise the audio buffer. Applies the next time Windows starts.";
 "settings.startup" = "Startup";
 "settings.title %@" = "%@ settings";
 "settings.tpm" = "Virtual TPM 2.0";
@@ -366,6 +368,8 @@
 "snapshots.restore" = "Restore";
 "snapshots.restored %@" = "Restored: %@.";
 "snapshots.title %@" = "%@ snapshots";
+"soundCard.hda" = "High Definition Audio";
+"soundCard.usb" = "USB Audio";
 "state.failed %@" = "Error: %@";
 "state.paused" = "Paused";
 "state.running" = "Running";

@@ -46,9 +46,11 @@ Después, en la página del repositorio: pestaña Actions, la ejecución más re
 
 ## Publicar una versión
 
-1. Cambia el número del archivo `VERSION` (por ejemplo, de 1.0.0 a 1.0.1) y actualiza `docs/NOTAS_VERSION.md`.
+1. Cambia el número del archivo `VERSION` y actualiza `docs/NOTAS_VERSION.md`. Numeración de Umbral:
+   - Solo correcciones de errores: sube el segundo número (1.0 → 1.1 → 1.2…).
+   - Funciones nuevas: sube el primer número (1.x → 2.0 → 3.0…).
 2. Súbelo a main y espera a que la compilación termine bien (pestaña Actions).
-3. En Releases, crea una versión con la etiqueta `v` seguida del mismo número (por ejemplo `v1.0.1`) sobre main y publícala.
+3. En Releases, crea una versión con la etiqueta `v` seguida del mismo número (por ejemplo `v1.1`) sobre main y publícala.
 
 Al publicar, GitHub adjunta en menos de un minuto el DMG que ya se compiló y probó en el paso 2, y las copias instaladas de Umbral se actualizan solas al abrirse. Si el número de `VERSION` no coincide con la etiqueta, GitHub compila el DMG de nuevo (unos 15 minutos).
 

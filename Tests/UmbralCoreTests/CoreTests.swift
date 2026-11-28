@@ -121,6 +121,25 @@ final class QEMUCommandTests: XCTestCase {
         XCTAssertFalse(value(after: "-drive", in: installing).contains { $0.contains("snapshot=on") })
     }
 
+    func testSoundCardAndBuffer() {
+        let usb = value(after: "-device", in: makeBuilder().arguments())
+        XCTAssertTrue(usb.contains { $0.hasPrefix("usb-audio") })
+        let hda = value(after: "-device", in: makeBuilder { $0.soundCard = .hda }.arguments())
+        XCTAssertFalse(hda.contains { $0.hasPrefix("usb-audio") })
+        XCTAssertTrue(hda.contains("hda-output,bus=hda.0,audiodev=snd0"))
+        let audiodev = value(after: "-audiodev", in: makeBuilder().arguments()).first ?? ""
+        XCTAssertTrue(audiodev.contains("out.buffer-length=80000"), audiodev)
+    }
+
+    func testOldAudioBufferIsMigrated() throws {
+        var c = VMConfiguration(name: "Prueba", cpuCount: 4, memoryMB: 8192, diskGB: 64)
+        c.audioBufferMs = 20
+        let data = try JSONEncoder().encode(c)
+        let back = try JSONDecoder().decode(VMConfiguration.self, from: data)
+        XCTAssertEqual(back.audioBufferMs, VMConfiguration.defaultAudioBufferMs)
+        XCTAssertEqual(back.soundCard, .usb)
+    }
+
     func testMicrophoneAddsHDAudio() {
         let off = makeBuilder().arguments()
         XCTAssertFalse(value(after: "-device", in: off).contains { $0.hasPrefix("hda-duplex") })

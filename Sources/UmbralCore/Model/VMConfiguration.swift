@@ -40,6 +40,16 @@ public enum DisplayMode: String, Codable, CaseIterable, Sendable {
     public var localizedName: String { L10n.tr("display.\(rawValue)") }
 }
 
+/// Tarjeta de sonido que ve Windows.
+public enum SoundCard: String, Codable, CaseIterable, Sendable {
+    /// Audio USB (controlador integrado de Windows ARM).
+    case usb
+    /// High Definition Audio (también integrado en Windows ARM).
+    case hda
+
+    public var localizedName: String { L10n.tr("soundCard.\(rawValue)") }
+}
+
 /// Qué hacer con los dispositivos USB conectados mientras Windows funciona.
 public enum USBPolicy: String, Codable, CaseIterable, Sendable {
     case keepOnMac
@@ -107,6 +117,8 @@ public struct VMConfiguration: Codable, Identifiable, Hashable, Sendable {
     public var tpmEnabled: Bool
     public var audioEnabled: Bool
     public var audioBufferMs: Int
+    public var soundCard: SoundCard
+    public static let defaultAudioBufferMs = 80
     /// Micrófono del Mac en Windows (controlador HD Audio; experimental).
     public var microphoneEnabled: Bool
     public var networkEnabled: Bool
@@ -160,7 +172,9 @@ public struct VMConfiguration: Codable, Identifiable, Hashable, Sendable {
         // instala sin él gracias a LabConfig. Se puede activar en la configuración.
         self.tpmEnabled = false
         self.audioEnabled = true
-        self.audioBufferMs = 20
+        // 20 ms cortaba la voz del lector de pantalla (huecos de varios segundos).
+        self.audioBufferMs = Self.defaultAudioBufferMs
+        self.soundCard = .usb
         self.microphoneEnabled = false
         self.networkEnabled = true
         self.macAddress = VMConfiguration.randomMACAddress()
@@ -189,7 +203,7 @@ public struct VMConfiguration: Codable, Identifiable, Hashable, Sendable {
         case schema, id, name, createdAt, cpuCount, memoryMB, diskGB
         case installState, installerISOPath, windowsLanguage, keyboardLayout, edition
         case screenReader, windowsUserName, computerName, displayMode, tpmEnabled
-        case audioEnabled, audioBufferMs, networkEnabled, macAddress, portForwards
+        case audioEnabled, audioBufferMs, soundCard, networkEnabled, macAddress, portForwards
         case usbPolicy, exchangeDiskGB, capsLockAsInsert, commandAsWindowsKey
         case bridgePort, bridgeToken, clipboardSharing, pendingPartitionExtend
         case fileSharing, rollbackMode, autoStart, autoSnapshotsKeep, microphoneEnabled
@@ -217,6 +231,9 @@ public struct VMConfiguration: Codable, Identifiable, Hashable, Sendable {
         tpmEnabled = try c.decodeIfPresent(Bool.self, forKey: .tpmEnabled) ?? tpmEnabled
         audioEnabled = try c.decodeIfPresent(Bool.self, forKey: .audioEnabled) ?? audioEnabled
         audioBufferMs = try c.decodeIfPresent(Int.self, forKey: .audioBufferMs) ?? audioBufferMs
+        // Las máquinas creadas con el valor antiguo (20 ms) pasan al nuevo.
+        if audioBufferMs == 20 { audioBufferMs = Self.defaultAudioBufferMs }
+        soundCard = try c.decodeIfPresent(SoundCard.self, forKey: .soundCard) ?? .usb
         networkEnabled = try c.decodeIfPresent(Bool.self, forKey: .networkEnabled) ?? networkEnabled
         macAddress = try c.decodeIfPresent(String.self, forKey: .macAddress) ?? macAddress
         portForwards = try c.decodeIfPresent([PortForward].self, forKey: .portForwards) ?? []
