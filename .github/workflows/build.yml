@@ -8,6 +8,7 @@
 #   el DMG ya compilado y probado de ese mismo commit y lo adjunta en menos
 #   de un minuto. Solo si no existe (por ejemplo, VERSION no coincide con la
 #   etiqueta) se vuelve a compilar en un Mac.
+# - Un envío a main con «[publicar]» en el mensaje publica la versión.
 # - Si existen los secretos de Apple, firma con Developer ID y notariza.
 name: Compilar y probar
 
@@ -178,3 +179,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "${{ github.event.release.tag_name }}" build/Umbral-*.dmg build/Umbral-*.dmg.sha256 build/Umbral-*-app.zip --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Publicar la versión (commits con «[publicar]»)
+        # Jorge autorizó publicar sin abrir GitHub: un envío a main cuyo
+        # mensaje contiene «[publicar]» crea la versión v<VERSION> con el DMG
+        # recién compilado y probado, si esa versión aún no existe. Solo se
+        # usa después de que Jorge apruebe cada versión.
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La versión $TAG ya existe: no se publica de nuevo."
+            exit 0
+          fi
+          gh release create "$TAG" build/Umbral-*.dmg build/Umbral-*.dmg.sha256 build/Umbral-*-app.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Umbral $VERSION" --notes-file docs/NOTAS_VERSION.md --latest

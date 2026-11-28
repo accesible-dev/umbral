@@ -46,6 +46,10 @@ Después, en la página del repositorio: pestaña Actions, la ejecución más re
 
 ## Publicar una versión
 
+**Sin abrir GitHub:** cambia `VERSION` y `docs/NOTAS_VERSION.md` y envía el commit a main con «[publicar]» en el mensaje. GitHub Actions compila, prueba y, si todo va bien, crea la versión `v<VERSION>` con el DMG y esas notas. Si esa versión ya existe, no hace nada.
+
+**Desde la web de GitHub:**
+
 1. Cambia el número del archivo `VERSION` y actualiza `docs/NOTAS_VERSION.md`. Numeración de Umbral:
    - Solo correcciones de errores: sube el segundo número (1.0 → 1.1 → 1.2…).
    - Funciones nuevas: sube el primer número (1.x → 2.0 → 3.0…).
