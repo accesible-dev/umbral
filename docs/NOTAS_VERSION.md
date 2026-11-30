@@ -1,6 +1,3 @@
-Umbral 2.2
+Umbral 2.3
 
-- Ahora se puede elegir qué hacen en Windows las teclas Comando y Opción del Mac, en la configuración de la máquina («Distribución de las teclas Comando y Opción»):
-  - Como un PC (opción por defecto): las teclas quedan en el mismo sitio que en un teclado de Windows. Comando, la tecla junto a la barra espaciadora, es Alt, y Opción es la tecla Windows. Así, Comando-Tabulador es Alt-Tabulador y Comando-F4 es Alt-F4, con los dedos en la misma posición que en un PC.
-  - Como un Mac: Comando es la tecla Windows y Opción es Alt, como funcionaba hasta ahora (y como en Boot Camp).
-- Las máquinas ya creadas pasan a la distribución de PC al actualizar. Control sigue siendo Control, Control-Comando-Escape sigue devolviendo el teclado al Mac y Comando-F5 sigue activando VoiceOver.
+- VoiceOver se desactiva solo al pasar el teclado a Windows y se vuelve a activar al devolverlo al Mac. Así solo habla el lector de Windows y las combinaciones con Control y Opción (la tecla VO de VoiceOver) llegan a Windows; por ejemplo, Control-Windows-Intro para activar el Narrador ya no hace sonar el pitido de VoiceOver. Se puede desactivar en Ajustes de Umbral, Teclado. Necesita el permiso de Accesibilidad.

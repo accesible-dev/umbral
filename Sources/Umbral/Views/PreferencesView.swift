@@ -38,6 +38,8 @@ struct PreferencesView: View {
                 Toggle(L10n.tr("prefs.openConsole"), isOn: $prefs.openConsoleOnStart)
                 Toggle(L10n.tr("prefs.captureOnOpen"), isOn: $prefs.captureOnConsoleOpen)
                 Toggle(L10n.tr("prefs.recaptureOnReturn"), isOn: $prefs.recaptureOnReturn)
+                Toggle(L10n.tr("prefs.voiceOverOff"), isOn: $prefs.voiceOverOffInWindows)
+                Text(L10n.tr("prefs.voiceOverOff.help")).font(.callout).foregroundStyle(.secondary)
                 Toggle(L10n.tr("prefs.systemShortcuts"), isOn: $prefs.captureSystemShortcuts)
                 Text(L10n.tr("prefs.systemShortcuts.help")).font(.callout).foregroundStyle(.secondary)
             }

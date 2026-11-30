@@ -118,6 +118,7 @@
 "console.value.released" = "Keyboard on the Mac";
 "console.view.help" = "Press Control Command E to send the keyboard to Windows and Control Command Escape to return.";
 "console.view.label" = "Windows screen";
+"console.voAutoOff" = "VoiceOver has been turned off so it doesn't clash with the Windows screen reader; it will turn back on when the keyboard returns to the Mac.";
 "console.voHint" = "Turn VoiceOver off with Command F5 so it doesn't clash with the Windows screen reader.";
 "console.voOnHint" = "You can turn VoiceOver on with Command F5.";
 "detail.actions" = "Actions";
@@ -321,6 +322,8 @@
 "prefs.test" = "Test announcement";
 "prefs.testMessage" = "This is how Umbral announcements sound.";
 "prefs.updates" = "Updates and privacy";
+"prefs.voiceOverOff" = "Turn VoiceOver off while the keyboard is in Windows";
+"prefs.voiceOverOff.help" = "When the keyboard goes to Windows, Umbral turns VoiceOver off so Control and Option combinations reach Windows and only the Windows screen reader speaks. When the keyboard returns to the Mac it turns VoiceOver back on. Needs the Accessibility permission. If Umbral ever quits suddenly with the keyboard in Windows, turn VoiceOver on with Command-F5.";
 "print.failed %@" = "Could not print on the Mac: %@. Check there is a default printer in System Settings, Printers & Scanners.";
 "print.sent %@" = "%@ sent to the Mac printer.";
 "progress.percent %ld" = "%ld percent";

@@ -83,6 +83,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         KeyboardRemapper.shared.deactivateSynchronously()
+        // Si se sale con el teclado en Windows, VoiceOver vuelve a activarse.
+        VoiceOverSwitch.shared.keyboardToMac()
         AppUpdater.shared.installPendingOnQuit()
     }
 

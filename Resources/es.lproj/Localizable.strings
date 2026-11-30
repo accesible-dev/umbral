@@ -118,6 +118,7 @@
 "console.value.released" = "Teclado en el Mac";
 "console.view.help" = "Pulsa Control Comando E para enviar el teclado a Windows y Control Comando Escape para volver.";
 "console.view.label" = "Pantalla de Windows";
+"console.voAutoOff" = "VoiceOver se ha desactivado para que no se mezcle con el lector de Windows; volverá a activarse al devolver el teclado al Mac.";
 "console.voHint" = "Desactiva VoiceOver con Comando F5 para que no se mezcle con el lector de Windows.";
 "console.voOnHint" = "Puedes activar VoiceOver con Comando F5.";
 "detail.actions" = "Acciones";
@@ -321,6 +322,8 @@
 "prefs.test" = "Probar aviso";
 "prefs.testMessage" = "Así suenan los avisos de Umbral.";
 "prefs.updates" = "Actualizaciones y privacidad";
+"prefs.voiceOverOff" = "Desactivar VoiceOver mientras el teclado está en Windows";
+"prefs.voiceOverOff.help" = "Al pasar el teclado a Windows, Umbral desactiva VoiceOver para que las combinaciones con Control y Opción lleguen a Windows y solo hable el lector de Windows. Al devolver el teclado al Mac lo vuelve a activar. Necesita el permiso de Accesibilidad. Si Umbral se cerrara de golpe con el teclado en Windows, activa VoiceOver con Comando-F5.";
 "print.failed %@" = "No se pudo imprimir en el Mac: %@. Comprueba que hay una impresora predeterminada en Ajustes del Sistema, Impresoras y escáneres.";
 "print.sent %@" = "%@ enviado a la impresora del Mac.";
 "progress.percent %ld" = "%ld por ciento";

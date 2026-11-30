@@ -87,11 +87,23 @@ final class KeyCaptureView: NSView {
             Task { await KeyboardRemapper.shared.activate() }
         }
         onCaptureChanged?(true)
+        // Primero se apaga VoiceOver (con Comando-F5 simulado) y después se
+        // empieza a capturar, para que la captura no se quede esa pulsación.
+        VoiceOverSwitch.shared.keyboardToWindows()
         if Preferences.shared.captureSystemShortcuts {
             SystemKeyTap.shared.start(for: self)
         }
-        let voHint = NSWorkspace.shared.isVoiceOverEnabled ? " " + L10n.tr("console.voHint") : ""
-        Announcer.shared.say(L10n.tr("console.captured %@", Preferences.shared.releaseChord.spokenName) + voHint, kind: .success)
+        let message = L10n.tr("console.captured %@", Preferences.shared.releaseChord.spokenName)
+        if VoiceOverSwitch.shared.turnedOffByUmbral {
+            // Se espera a que VoiceOver termine de apagarse: el aviso sale
+            // entonces con la voz de Umbral.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                Announcer.shared.say(message + " " + L10n.tr("console.voAutoOff"), kind: .success)
+            }
+        } else {
+            let voHint = NSWorkspace.shared.isVoiceOverEnabled ? " " + L10n.tr("console.voHint") : ""
+            Announcer.shared.say(message + voHint, kind: .success)
+        }
     }
 
     func release(announce: Bool = true) {
@@ -99,6 +111,7 @@ final class KeyCaptureView: NSView {
         isCaptured = false
         releasedByFocusLoss = false
         SystemKeyTap.shared.stop()
+        VoiceOverSwitch.shared.keyboardToMac()
         machine?.releaseAllKeys()
         modifierDown.removeAll()
         Task { await KeyboardRemapper.shared.deactivate() }
@@ -155,6 +168,8 @@ final class KeyCaptureView: NSView {
         }
         if matches(event, Preferences.shared.releaseChord) { release(); return true }
         if isReadScreenChord(event) { machine?.readScreen(); return true }
+        // Comando-F5 es de VoiceOver: no se envía a Windows.
+        if SystemKeyTap.isVoiceOverToggle(event) { return true }
         // Combinaciones con Comando: AppKit no envía keyUp mientras Comando
         // está pulsado, así que se envía la pulsación completa.
         if event.modifierFlags.contains(.command), let code = qcode(event.keyCode) {

@@ -23,6 +23,8 @@ final class Preferences: ObservableObject {
     /// Enviar a Windows también los atajos que macOS se queda (Comando-Tab,
     /// Control-flechas, fila de teclas F). Necesita el permiso de Accesibilidad.
     @Published var captureSystemShortcuts: Bool { didSet { d.set(captureSystemShortcuts, forKey: "captureSystemShortcuts") } }
+    /// Desactivar VoiceOver mientras el teclado está en Windows.
+    @Published var voiceOverOffInWindows: Bool { didSet { d.set(voiceOverOffInWindows, forKey: "voiceOverOffInWindows") } }
     /// Cada cuántos segundos se actualiza la imagen de Windows en la consola:
     /// -1 automático (cada 2 segundos), 0 nunca. Las capturas en PPM apenas
     /// detienen Windows (las de PNG cortaban el sonido).
@@ -52,7 +54,8 @@ final class Preferences: ObservableObject {
             "speechRate": 0.55,
             "screenRefreshSeconds": -1,
             "recaptureOnReturn": true,
-            "captureSystemShortcuts": true
+            "captureSystemShortcuts": true,
+            "voiceOverOffInWindows": true
         ])
         speakWhenVoiceOverOff = d.bool(forKey: "speakWhenVoiceOverOff")
         playSounds = d.bool(forKey: "playSounds")
@@ -66,6 +69,7 @@ final class Preferences: ObservableObject {
         screenRefreshSeconds = d.integer(forKey: "screenRefreshSeconds")
         recaptureOnReturn = d.bool(forKey: "recaptureOnReturn")
         captureSystemShortcuts = d.bool(forKey: "captureSystemShortcuts")
+        voiceOverOffInWindows = d.bool(forKey: "voiceOverOffInWindows")
         releaseChord = Preferences.load("releaseChord") ?? .defaultRelease
         captureChord = Preferences.load("captureChord") ?? .defaultCapture
     }
