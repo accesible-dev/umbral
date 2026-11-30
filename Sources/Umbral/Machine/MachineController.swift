@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import AppKit
+import Vision
 import Combine
 import UmbralCore
 
@@ -117,6 +118,7 @@ final class MachineController: ObservableObject, Identifiable {
             }
             startTimers()
             consoleWindow?.machineStarted()
+            warnIfLowDiskSpace()
             // Durante la instalación no hace falta la consola: no se abre
             // para no quitar el foco al usuario.
             let installedNow = config.installState == .installed || config.installState == .manual
@@ -346,7 +348,7 @@ final class MachineController: ObservableObject, Identifiable {
         let kind: Announcer.Kind
         switch status {
         case .ready, .nvdaReady, .partitionExtended: kind = .success
-        case .nvdaFailed, .nvdaBadSignature, .partitionFailed, .sendFailed, .noLink: kind = .warning
+        case .nvdaFailed, .nvdaBadSignature, .partitionFailed, .sendFailed, .noLink, .runFailed: kind = .warning
         default: kind = .info
         }
         let quiet: Bool = status == .timeSynced || (status == .agentStarted && config.installState == .installed)
@@ -421,6 +423,29 @@ final class MachineController: ObservableObject, Identifiable {
         return OutgoingFile(url: url, name: url.lastPathComponent, size: size, isTemporary: false)
     }
 
+    /// Envía un instalador (.exe, .msi, .msix…) a Windows y lo abre allí. El
+    /// instalador funciona con el lector de pantalla de Windows.
+    func chooseInstallerToRun() {
+        guard isRunning, let bridge, guestAgentConnected else {
+            announcer.say(L10n.tr("files.noAgent"), kind: .warning); return
+        }
+        let panel = NSOpenPanel()
+        panel.title = L10n.tr("install.panelTitle")
+        panel.message = L10n.tr("install.panelMessage")
+        panel.prompt = L10n.tr("install.panelPrompt")
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let ext = url.pathExtension.lowercased()
+        guard ["exe", "msi", "msix", "msixbundle", "appx", "appxbundle"].contains(ext) else {
+            announcer.say(L10n.tr("install.notInstaller"), kind: .warning); return
+        }
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
+        bridge.enqueue(files: [OutgoingFile(url: url, name: url.lastPathComponent, size: size,
+                                            isTemporary: false, runAfterReceiving: true)])
+        announcer.say(L10n.tr("install.sending %@", url.lastPathComponent))
+    }
+
     /// Abre el panel para elegir archivos y enviarlos a Windows.
     func chooseFilesToSend() {
         let panel = NSOpenPanel()
@@ -434,7 +459,11 @@ final class MachineController: ObservableObject, Identifiable {
     }
 
     private func fileDelivered(_ file: OutgoingFile) {
-        announcer.say(L10n.tr("files.delivered %@", file.name), kind: .success)
+        if file.runAfterReceiving {
+            announcer.say(L10n.tr("install.opened %@", file.name), kind: .success)
+        } else {
+            announcer.say(L10n.tr("files.delivered %@", file.name), kind: .success)
+        }
     }
 
     private func fileFromGuest(_ tmp: URL, name: String, action: IncomingAction) {
@@ -544,6 +573,74 @@ final class MachineController: ObservableObject, Identifiable {
         }
         bridge.enqueue(command: "launch:" + Data(app.appID.utf8).base64EncodedString())
         announcer.say(L10n.tr("apps.launching %@", app.name))
+    }
+
+    // MARK: Leer la pantalla (reconocimiento de texto)
+
+    /// Lee en voz alta el texto que aparece en la pantalla de Windows, con el
+    /// reconocimiento de texto de macOS. Sirve cuando el lector de pantalla de
+    /// Windows no habla (arranque, errores, pantallas de instalación…).
+    func readScreen() {
+        guard isRunning else {
+            announcer.say(L10n.tr("announce.needsRunning"), kind: .warning); return
+        }
+        announcer.say(L10n.tr("ocr.reading"))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("umbral-ocr-\(UUID().uuidString).png")
+        Task { [weak self] in
+            guard let self else { return }
+            defer { try? FileManager.default.removeItem(at: url) }
+            do {
+                try await self.screenshot(to: url)
+                let text = try await Task.detached(priority: .userInitiated) {
+                    try MachineController.recognizeText(in: url)
+                }.value
+                if text.isEmpty {
+                    self.announcer.say(L10n.tr("ocr.empty"))
+                } else {
+                    self.lastScreenText = text
+                    self.announcer.say(text)
+                }
+            } catch {
+                self.announcer.say(L10n.tr("ocr.failed %@", ErrorDescriber.describe(error)), kind: .error)
+            }
+        }
+    }
+
+    /// Último texto leído de la pantalla (se puede copiar al portapapeles del Mac).
+    @Published private(set) var lastScreenText = ""
+
+    func copyScreenText() {
+        guard !lastScreenText.isEmpty else {
+            announcer.say(L10n.tr("ocr.nothingToCopy"), kind: .warning); return
+        }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(lastScreenText, forType: .string)
+        announcer.say(L10n.tr("ocr.copied"), kind: .success)
+    }
+
+    nonisolated static func recognizeText(in url: URL) throws -> String {
+        guard let image = NSImage(contentsOf: url),
+              let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return "" }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = true
+        request.recognitionLanguages = ["es-ES", "en-US"]
+        try VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        return lines.joined(separator: "\n")
+    }
+
+    // MARK: Espacio en disco
+
+    /// Avisa si queda poco espacio libre en el disco del Mac: el disco de
+    /// Windows crece al usarlo y, sin espacio, Windows se detiene de golpe.
+    func warnIfLowDiskSpace() {
+        let values = try? bundle.url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        guard let free = values?.volumeAvailableCapacityForImportantUsage else { return }
+        let gb = Double(free) / 1_000_000_000
+        if gb < 10 {
+            announcer.say(L10n.tr("disk.low %@", String(format: "%.1f", locale: Locale.current, gb)), kind: .warning)
+        }
     }
 
     // MARK: Hora

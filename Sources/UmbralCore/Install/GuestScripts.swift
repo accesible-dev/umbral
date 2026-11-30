@@ -166,12 +166,12 @@ public enum GuestScripts {
 
     /// Versión del agente. Al cambiarla, los agentes antiguos se actualizan
     /// solos en cuanto Umbral se lo indica.
-    public static let agentVersion = 4
+    public static let agentVersion = 5
 
     public static let agent = #"""
-    # Umbral - agente de sesion (version 4)
+    # Umbral - agente de sesion (version 5)
     param([switch]$Send, [switch]$Open, [switch]$Print, [switch]$OpenLink, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Files)
-    $AgentVersion = 4
+    $AgentVersion = 5
     $ErrorActionPreference = 'SilentlyContinue'
     $ProgressPreference = 'SilentlyContinue'
     $cfg = Get-Content -Raw -Path (Join-Path $PSScriptRoot 'umbral-config.json') | ConvertFrom-Json
@@ -319,6 +319,10 @@ public enum GuestScripts {
           if ((Get-Item -LiteralPath $part -Force).Length -eq [int64]$f.size) {
             [IO.File]::Move($part, $target)
             Post '/file-received' $f.id
+            if ($f.run) {
+              # Instalador u otro programa enviado para abrirlo en Windows
+              try { Start-Process -FilePath $target -WorkingDirectory $dir } catch { Post '/status' 'run-failed' }
+            }
           } else {
             Remove-Item -Force -LiteralPath $part
           }

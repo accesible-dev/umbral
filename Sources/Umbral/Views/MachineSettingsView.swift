@@ -66,12 +66,13 @@ struct MachineSettingsView: View {
                     Toggle(L10n.tr("settings.autoStart"), isOn: $draft.autoStart)
                     Toggle(L10n.tr("settings.rollback"), isOn: $draft.rollbackMode).disabled(locked)
                     Text(L10n.tr("settings.rollback.help")).font(.callout).foregroundStyle(.secondary)
-                    Stepper(value: $draft.autoSnapshotsKeep, in: 0...10) {
-                        Text(draft.autoSnapshotsKeep == 0 ? L10n.tr("settings.autoSnapshots.off")
-                             : L10n.tr("settings.autoSnapshots %ld", draft.autoSnapshotsKeep))
+                    // Menú en lugar de botones +/-: más fácil con VoiceOver y con el ratón.
+                    Picker(L10n.tr("settings.autoSnapshots.label"), selection: $draft.autoSnapshotsKeep) {
+                        Text(L10n.tr("settings.autoSnapshots.off")).tag(0)
+                        ForEach([1, 2, 3, 5, 10], id: \.self) { n in
+                            Text(L10n.tr("settings.autoSnapshots %ld", n)).tag(n)
+                        }
                     }
-                    .accessibilityValue(draft.autoSnapshotsKeep == 0 ? L10n.tr("settings.autoSnapshots.off")
-                                        : L10n.tr("settings.autoSnapshots %ld", draft.autoSnapshotsKeep))
                     Text(L10n.tr("settings.autoSnapshots.help")).font(.callout).foregroundStyle(.secondary)
                 }
 

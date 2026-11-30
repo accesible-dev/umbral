@@ -2,12 +2,15 @@
 
 "action.cad" = "Send Control-Alt-Delete";
 "action.captureKeyboard" = "Send keyboard to Windows";
+"action.copyScreenText" = "Copy the text read from the screen";
 "action.exchangeToMac" = "Open exchange disk on the Mac";
 "action.exchangeToWindows" = "Send exchange disk to Windows";
 "action.forceStop" = "Force shut down";
+"action.installProgram" = "Install a program in Windows…";
 "action.openApp" = "Open Windows app…";
 "action.openConsole" = "Show Windows";
 "action.pause" = "Pause";
+"action.readScreen" = "Read the Windows screen";
 "action.releaseKeyboard" = "Return keyboard to the Mac";
 "action.reset" = "Restart";
 "action.resume" = "Resume";
@@ -133,6 +136,7 @@
 "diag.tpmMissing" = "swtpm not found: the machine starts without TPM. Windows works, but some updates may require it.";
 "diag.tpmRejected" = "The virtual TPM isn't compatible with this Mac; Windows starts without it and I've turned it off in settings. Installation doesn't need it.";
 "diag.tpmUnavailable" = "The virtual TPM did not start; the machine continues without TPM.";
+"disk.low %@" = "The Mac's disk is low on space: %@ GB. If it fills up, Windows will stop. Free up space or delete old snapshots.";
 "display.qemuWindow" = "QEMU graphical window (visual help)";
 "display.umbralConsole" = "Umbral console (recommended)";
 "edition.home" = "Windows 11 Home";
@@ -208,6 +212,7 @@
 "guest.partition-failed" = "Drive C could not be extended inside Windows.";
 "guest.partition-nochange" = "Drive C already uses the whole disk.";
 "guest.ready" = "Windows is ready. Press Command Return to show Windows and Control Command E to send it the keyboard.";
+"guest.run-failed" = "Windows could not open the program that was sent.";
 "guest.send-failed" = "Windows could not send the file to the Mac.";
 "guest.time-synced" = "Windows clock synchronised.";
 "help.missing" = "Help file not found.";
@@ -221,7 +226,13 @@
 "install.failed %@" = "Could not prepare the machine: %@";
 "install.freeSpace %ld" = "%ld GB free.";
 "install.hashOK" = "SHA-256 matches Microsoft's published value.";
+"install.notInstaller" = "That does not look like a Windows installer. Choose an .exe, .msi or .msix file.";
+"install.opened %@" = "%@ has opened in Windows. Send the keyboard to Windows to follow the installation with the screen reader.";
+"install.panelMessage" = "Choose the installer (.exe, .msi or .msix) to open in Windows. For example, the JAWS installer.";
+"install.panelPrompt" = "Install";
+"install.panelTitle" = "Install in Windows";
 "install.retryHint" = "You can press Back and Create and install again: what's already downloaded won't be downloaded again.";
+"install.sending %@" = "Sending %@ to Windows to install it.";
 "install.step.create" = "Create the virtual disk and firmware";
 "install.step.drivers" = "Get the virtio-win drivers";
 "install.step.space" = "Check free space";
@@ -267,6 +278,11 @@
 "neterror.offline" = "There's no Internet connection. Check the Mac's network.";
 "neterror.timeout %@" = "Server %@ didn't respond in time.";
 "neterror.tls %@" = "Couldn't establish a secure connection with %@.";
+"ocr.copied" = "Screen text copied to the Mac clipboard.";
+"ocr.empty" = "No text was found on the Windows screen.";
+"ocr.failed %@" = "The screen could not be read: %@";
+"ocr.nothingToCopy" = "The screen has not been read yet. Use Read the Windows screen first.";
+"ocr.reading" = "Reading the Windows screen…";
 "prefs.announceClipboard" = "Announce text copied from Windows";
 "prefs.autoInstall" = "Download and install updates automatically";
 "prefs.captureOnOpen" = "Send keyboard to Windows when its window opens";
@@ -298,6 +314,8 @@
 "prefs.speech" = "Announcements";
 "prefs.speechRate" = "Speech rate";
 "prefs.startup" = "Startup";
+"prefs.systemShortcuts" = "Also send system shortcuts to Windows (Command-Tab, Control with arrows, F keys without Fn)";
+"prefs.systemShortcuts.help" = "Needs the macOS Accessibility permission. Command-F5 still turns VoiceOver on or off and Control-Command-Escape returns the keyboard to the Mac.";
 "prefs.test" = "Test announcement";
 "prefs.testMessage" = "This is how Umbral announcements sound.";
 "prefs.updates" = "Updates and privacy";
@@ -310,14 +328,16 @@
 "quit.running.message %@" = "These machines are still running: %@. Shut them down before quitting?";
 "quit.running.shutdown" = "Shut down and quit";
 "quit.running.title" = "Machines are running";
+"quit.systemShutdown" = "The Mac is shutting down: shutting Windows down properly.";
 "screenReader.narrator" = "Narrator (built into Windows)";
 "screenReader.nvda" = "NVDA (downloaded and installed automatically; Narrator speaks meanwhile)";
 "settings.advanced" = "Advanced settings";
 "settings.audio" = "Sound";
 "settings.audioBuffer %ld" = "Audio buffer: %ld milliseconds";
-"settings.autoSnapshots %ld" = "Automatic snapshots at shutdown: keep the last %ld";
+"settings.autoSnapshots %ld" = "Keep the last %ld";
 "settings.autoSnapshots.help" = "Each time Windows shuts down cleanly, Umbral saves a snapshot and deletes the oldest automatic ones. Snapshots you create are never touched. They use space on the Mac's disk.";
-"settings.autoSnapshots.off" = "Automatic snapshots at shutdown: off";
+"settings.autoSnapshots.label" = "Automatic snapshots at shutdown";
+"settings.autoSnapshots.off" = "Off";
 "settings.autoStart" = "Start this machine when Umbral opens";
 "settings.basic" = "Basic";
 "settings.capsInsert" = "Caps Lock as screen reader key (Insert)";
@@ -388,6 +408,7 @@
 "step.pending" = "pending";
 "step.running" = "in progress";
 "step.skipped" = "skipped";
+"systemKeys.needPermission" = "To also send Command-Tab, Control with arrows and the F keys without Fn to Windows, Umbral needs the Accessibility permission. Open System Settings, Privacy & Security, Accessibility, turn on Umbral and send the keyboard to Windows again.";
 "unit.gb %ld" = "%ld GB";
 "update.available.button" = "Download";
 "update.available.message %@" = "You have version %@. The download will open in your browser.";

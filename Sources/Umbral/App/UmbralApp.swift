@@ -54,6 +54,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let running = AppModel.shared.machinesRunning()
         guard !running.isEmpty else { return .terminateNow }
+        // El Mac se apaga, se reinicia o se cierra la sesión: se apaga
+        // Windows correctamente sin preguntar (como haría Parallels).
+        if Self.isSystemShutdown() {
+            Announcer.shared.say(L10n.tr("quit.systemShutdown"), kind: .warning)
+            shutdownAndQuit(running, maxSeconds: 90)
+            return .terminateLater
+        }
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = L10n.tr("quit.running.title")
@@ -63,17 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.addButton(withTitle: L10n.tr("quit.running.force"))
         switch alert.runModal() {
         case .alertFirstButtonReturn:
-            Task { @MainActor in
-                for m in running { await m.shutdown() }
-                // Espera a que todas se apaguen (máx. 3 minutos) y sale.
-                for _ in 0..<180 {
-                    if AppModel.shared.machinesRunning().isEmpty { break }
-                    try? await Task.sleep(nanoseconds: 1_000_000_000)
-                }
-                for m in AppModel.shared.machinesRunning() { m.forceStop() }
-                try? await Task.sleep(nanoseconds: 3_000_000_000)
-                NSApp.reply(toApplicationShouldTerminate: true)
-            }
+            shutdownAndQuit(running, maxSeconds: 180)
             return .terminateLater
         case .alertThirdButtonReturn:
             for m in running { m.forceStop() }
@@ -90,6 +87,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// Apaga las máquinas, espera a que terminen (con límite) y deja salir.
+    private func shutdownAndQuit(_ running: [MachineController], maxSeconds: Int) {
+        Task { @MainActor in
+            for m in running { await m.shutdown() }
+            for _ in 0..<maxSeconds {
+                if AppModel.shared.machinesRunning().isEmpty { break }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+            for m in AppModel.shared.machinesRunning() { m.forceStop() }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
+    }
+
+    /// La orden de salir viene de apagar, reiniciar o cerrar la sesión del Mac.
+    private static func isSystemShutdown() -> Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              let reason = event.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason))?.enumCodeValue else {
+            return false
+        }
+        return [AEKeyword(kAEShutDown), AEKeyword(kAERestart), AEKeyword(kAEReallyLogOut),
+                AEKeyword(kAELogOut), AEKeyword(kAEShowRestartDialog), AEKeyword(kAEShowShutdownDialog)]
+            .contains(reason)
+    }
 }
 
 /// Menús nativos con atajos de teclado (lista completa en docs/ATAJOS.md).
@@ -175,9 +197,20 @@ struct UmbralCommands: Commands {
 
             Divider()
 
+            Button(L10n.tr("action.readScreen")) { m?.readScreen() }
+                .keyboardShortcut("l", modifiers: [.command, .option])
+                .disabled(m?.isRunning != true)
+
+            Button(L10n.tr("action.copyScreenText")) { m?.copyScreenText() }
+                .keyboardShortcut("l", modifiers: [.command, .option, .shift])
+                .disabled(m?.isRunning != true)
+
             Button(L10n.tr("action.openApp")) { model.appsFor = m }
                 .keyboardShortcut("o", modifiers: [.command, .option])
                 .disabled(m?.isRunning != true)
+
+            Button(L10n.tr("action.installProgram")) { m?.chooseInstallerToRun() }
+                .disabled(m?.isRunning != true || m?.config.fileSharing != true)
 
             Button(L10n.tr("action.sendFiles")) { m?.chooseFilesToSend() }
                 .keyboardShortcut("a", modifiers: [.command, .option])

@@ -259,6 +259,17 @@ final class BridgeTests: XCTestCase {
         XCTAssertEqual(obj["imageSeq"] as? Int, 1)
     }
 
+    func testInstallerIsMarkedToRun() throws {
+        let server = GuestBridgeServer(port: 47005, token: "t0k3n")
+        let f = OutgoingFile(url: URL(fileURLWithPath: "/tmp/JAWS.exe"), name: "JAWS.exe", size: 1,
+                             isTemporary: false, runAfterReceiving: true)
+        server.enqueue(files: [f])
+        let (_, data) = server.handle(request("GET", "/poll", query: ["seq": "0"]))
+        let obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        let files = try XCTUnwrap(obj["files"] as? [[String: Any]])
+        XCTAssertEqual(files.first?["run"] as? Bool, true)
+    }
+
     func testSafeFileName() {
         XCTAssertEqual(GuestBridgeServer.safeFileName("C:\\Users\\ana\\nota.txt"), "nota.txt")
         XCTAssertEqual(GuestBridgeServer.safeFileName("../../etc/passwd"), "passwd")

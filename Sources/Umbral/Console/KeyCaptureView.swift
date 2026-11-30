@@ -87,6 +87,9 @@ final class KeyCaptureView: NSView {
             Task { await KeyboardRemapper.shared.activate() }
         }
         onCaptureChanged?(true)
+        if Preferences.shared.captureSystemShortcuts {
+            SystemKeyTap.shared.start(for: self)
+        }
         let voHint = NSWorkspace.shared.isVoiceOverEnabled ? " " + L10n.tr("console.voHint") : ""
         Announcer.shared.say(L10n.tr("console.captured %@", Preferences.shared.releaseChord.spokenName) + voHint, kind: .success)
     }
@@ -95,6 +98,7 @@ final class KeyCaptureView: NSView {
         guard isCaptured else { return }
         isCaptured = false
         releasedByFocusLoss = false
+        SystemKeyTap.shared.stop()
         machine?.releaseAllKeys()
         modifierDown.removeAll()
         Task { await KeyboardRemapper.shared.deactivate() }
@@ -128,6 +132,11 @@ final class KeyCaptureView: NSView {
         return false
     }
 
+    /// Control-Comando-L: leer la pantalla de Windows sin soltar el teclado.
+    private func isReadScreenChord(_ event: NSEvent) -> Bool {
+        event.keyCode == 0x25 && modifiers(of: event) == [.control, .command]
+    }
+
     private func qcode(_ keyCode: UInt16) -> String? {
         KeyMapper.qcode(for: keyCode, commandAsWindows: machine?.config.commandAsWindowsKey ?? true)
     }
@@ -145,6 +154,7 @@ final class KeyCaptureView: NSView {
             return super.performKeyEquivalent(with: event)
         }
         if matches(event, Preferences.shared.releaseChord) { release(); return true }
+        if isReadScreenChord(event) { machine?.readScreen(); return true }
         // Combinaciones con Comando: AppKit no envía keyUp mientras Comando
         // está pulsado, así que se envía la pulsación completa.
         if event.modifierFlags.contains(.command), let code = qcode(event.keyCode) {
@@ -170,6 +180,7 @@ final class KeyCaptureView: NSView {
             return
         }
         if matches(event, Preferences.shared.releaseChord) { release(); return }
+        if isReadScreenChord(event) { machine?.readScreen(); return }
         guard let code = qcode(event.keyCode) else { return }
         machine?.sendKey(qcode: code, down: true)
     }
@@ -200,6 +211,41 @@ final class KeyCaptureView: NSView {
             down = !(modifierDown[keyCode] ?? false)
         }
         modifierDown[keyCode] = down
+        machine?.sendKey(qcode: code, down: down)
+    }
+
+    // MARK: Teclas que llegan por la captura de atajos del sistema
+
+    /// Tecla recibida antes que macOS (ver `SystemKeyTap`). Devuelve `true`
+    /// si se ha enviado a Windows (y macOS no debe procesarla).
+    func handleTappedKey(_ event: NSEvent) -> Bool {
+        guard isCaptured else { return false }
+        switch event.type {
+        case .keyDown:
+            if matches(event, Preferences.shared.releaseChord) { release(); return true }
+            if isReadScreenChord(event) { machine?.readScreen(); return true }
+            if let f = SystemKeyTap.functionKey(forSpecialKeyCode: event.keyCode) {
+                sendFunctionKey(f, down: true); return true
+            }
+            if let code = qcode(event.keyCode) { machine?.sendKey(qcode: code, down: true) }
+            return true
+        case .keyUp:
+            if let f = SystemKeyTap.functionKey(forSpecialKeyCode: event.keyCode) {
+                sendFunctionKey(f, down: false); return true
+            }
+            if let code = qcode(event.keyCode) { machine?.sendKey(qcode: code, down: false) }
+            return true
+        case .flagsChanged:
+            flagsChanged(with: event)
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// Tecla F (código del Mac) enviada a Windows.
+    func sendFunctionKey(_ macKeyCode: UInt16, down: Bool) {
+        guard isCaptured, let code = qcode(macKeyCode) else { return }
         machine?.sendKey(qcode: code, down: down)
     }
 

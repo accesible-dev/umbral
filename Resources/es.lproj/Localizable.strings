@@ -2,12 +2,15 @@
 
 "action.cad" = "Enviar Control-Alt-Supr";
 "action.captureKeyboard" = "Enviar el teclado a Windows";
+"action.copyScreenText" = "Copiar el texto leído de la pantalla";
 "action.exchangeToMac" = "Abrir disco de intercambio en el Mac";
 "action.exchangeToWindows" = "Enviar disco de intercambio a Windows";
 "action.forceStop" = "Forzar apagado";
+"action.installProgram" = "Instalar un programa en Windows…";
 "action.openApp" = "Abrir aplicación de Windows…";
 "action.openConsole" = "Mostrar Windows";
 "action.pause" = "Pausar";
+"action.readScreen" = "Leer la pantalla de Windows";
 "action.releaseKeyboard" = "Devolver el teclado al Mac";
 "action.reset" = "Reiniciar";
 "action.resume" = "Reanudar";
@@ -133,6 +136,7 @@
 "diag.tpmMissing" = "No se encontró swtpm: la máquina arranca sin TPM. Windows funciona igual, pero algunas actualizaciones pueden pedirlo.";
 "diag.tpmRejected" = "El TPM virtual no es compatible con este Mac; Windows arranca sin él y lo he desactivado en la configuración. La instalación no lo necesita.";
 "diag.tpmUnavailable" = "El TPM virtual no ha arrancado; la máquina continúa sin TPM.";
+"disk.low %@" = "Queda poco espacio en el disco del Mac: %@ GB. Si se llena, Windows se detendrá. Libera espacio o borra instantáneas antiguas.";
 "display.qemuWindow" = "Ventana gráfica de QEMU (ayuda visual)";
 "display.umbralConsole" = "Consola de Umbral (recomendado)";
 "edition.home" = "Windows 11 Home";
@@ -208,6 +212,7 @@
 "guest.partition-failed" = "No se pudo ampliar la unidad C dentro de Windows.";
 "guest.partition-nochange" = "La unidad C ya ocupa todo el disco.";
 "guest.ready" = "Windows está listo. Pulsa Comando Intro para mostrar Windows y Control Comando E para enviarle el teclado.";
+"guest.run-failed" = "Windows no pudo abrir el programa enviado.";
 "guest.send-failed" = "Windows no pudo enviar el archivo al Mac.";
 "guest.time-synced" = "Windows está en hora.";
 "help.missing" = "No se encontró el archivo de ayuda.";
@@ -221,7 +226,13 @@
 "install.failed %@" = "No se pudo preparar la máquina: %@";
 "install.freeSpace %ld" = "%ld GB libres.";
 "install.hashOK" = "La suma SHA-256 coincide con la publicada por Microsoft.";
+"install.notInstaller" = "Eso no parece un instalador de Windows. Elige un archivo .exe, .msi o .msix.";
+"install.opened %@" = "%@ se ha abierto en Windows. Pasa el teclado a Windows para seguir la instalación con el lector de pantalla.";
+"install.panelMessage" = "Elige el instalador (.exe, .msi o .msix) que quieres abrir en Windows. Por ejemplo, el de JAWS.";
+"install.panelPrompt" = "Instalar";
+"install.panelTitle" = "Instalar en Windows";
 "install.retryHint" = "Puedes pulsar Atrás y volver a Crear e instalar: lo ya descargado no se descarga de nuevo.";
+"install.sending %@" = "Enviando %@ a Windows para instalarlo.";
 "install.step.create" = "Crear el disco virtual y el firmware";
 "install.step.drivers" = "Obtener los controladores virtio-win";
 "install.step.space" = "Comprobar el espacio libre";
@@ -267,6 +278,11 @@
 "neterror.offline" = "No hay conexión a Internet. Comprueba la red del Mac.";
 "neterror.timeout %@" = "El servidor %@ no respondió a tiempo.";
 "neterror.tls %@" = "No se pudo establecer una conexión segura con %@.";
+"ocr.copied" = "Texto de la pantalla copiado al portapapeles del Mac.";
+"ocr.empty" = "No se ha encontrado texto en la pantalla de Windows.";
+"ocr.failed %@" = "No se pudo leer la pantalla: %@";
+"ocr.nothingToCopy" = "Todavía no se ha leído la pantalla. Usa primero Leer la pantalla de Windows.";
+"ocr.reading" = "Leyendo la pantalla de Windows…";
 "prefs.announceClipboard" = "Avisar cuando llegue texto copiado desde Windows";
 "prefs.autoInstall" = "Descargar e instalar las actualizaciones automáticamente";
 "prefs.captureOnOpen" = "Enviar el teclado a Windows al abrir su ventana";
@@ -298,6 +314,8 @@
 "prefs.speech" = "Avisos";
 "prefs.speechRate" = "Velocidad de la voz";
 "prefs.startup" = "Inicio";
+"prefs.systemShortcuts" = "Enviar a Windows también los atajos del sistema (Comando-Tabulador, Control con flechas, teclas F sin Fn)";
+"prefs.systemShortcuts.help" = "Necesita el permiso de Accesibilidad de macOS. Comando-F5 sigue activando o desactivando VoiceOver y Control-Comando-Escape devuelve el teclado al Mac.";
 "prefs.test" = "Probar aviso";
 "prefs.testMessage" = "Así suenan los avisos de Umbral.";
 "prefs.updates" = "Actualizaciones y privacidad";
@@ -310,14 +328,16 @@
 "quit.running.message %@" = "Estas máquinas siguen encendidas: %@. ¿Quieres apagarlas antes de salir?";
 "quit.running.shutdown" = "Apagar y salir";
 "quit.running.title" = "Hay máquinas encendidas";
+"quit.systemShutdown" = "El Mac se va a apagar: apagando Windows correctamente.";
 "screenReader.narrator" = "Narrador (incluido en Windows)";
 "screenReader.nvda" = "NVDA (se descarga e instala solo; el Narrador habla mientras tanto)";
 "settings.advanced" = "Configuración avanzada";
 "settings.audio" = "Sonido";
 "settings.audioBuffer %ld" = "Búfer de audio: %ld milisegundos";
-"settings.autoSnapshots %ld" = "Instantáneas automáticas al apagar: conservar las %ld últimas";
+"settings.autoSnapshots %ld" = "Conservar las %ld últimas";
 "settings.autoSnapshots.help" = "Cada vez que Windows se apaga bien, Umbral guarda una instantánea y borra las automáticas más antiguas. Las instantáneas que creas tú no se tocan. Ocupan espacio en el disco del Mac.";
-"settings.autoSnapshots.off" = "Instantáneas automáticas al apagar: desactivadas";
+"settings.autoSnapshots.label" = "Instantáneas automáticas al apagar";
+"settings.autoSnapshots.off" = "Desactivadas";
 "settings.autoStart" = "Encender esta máquina al abrir Umbral";
 "settings.basic" = "Básica";
 "settings.capsInsert" = "Bloq Mayús como tecla del lector de pantalla (Insertar)";
@@ -388,6 +408,7 @@
 "step.pending" = "pendiente";
 "step.running" = "en curso";
 "step.skipped" = "omitido";
+"systemKeys.needPermission" = "Para enviar a Windows también Comando-Tabulador, Control con flechas y las teclas F sin pulsar Fn, Umbral necesita el permiso de Accesibilidad. Abre Ajustes del Sistema, Privacidad y seguridad, Accesibilidad, activa Umbral y vuelve a enviar el teclado a Windows.";
 "unit.gb %ld" = "%ld GB";
 "update.available.button" = "Descargar";
 "update.available.message %@" = "Tienes la versión %@. Se abrirá la descarga en el navegador.";

@@ -18,6 +18,7 @@ public enum GuestStatus: String, Sendable, CaseIterable {
     case sendFailed = "send-failed"
     case timeSynced = "time-synced"
     case noLink = "no-link"
+    case runFailed = "run-failed"
 
     public var announcement: String { L10n.tr("guest.\(rawValue)") }
 }
@@ -139,13 +140,16 @@ public struct OutgoingFile: Sendable, Equatable {
     public let size: Int64
     /// Archivo temporal (p. ej. una carpeta comprimida) que se borra al terminar.
     public let isTemporary: Bool
+    /// Abrirlo en Windows al recibirlo (por ejemplo, un instalador).
+    public let runAfterReceiving: Bool
 
-    public init(url: URL, name: String, size: Int64, isTemporary: Bool) {
+    public init(url: URL, name: String, size: Int64, isTemporary: Bool, runAfterReceiving: Bool = false) {
         self.id = UUID().uuidString.lowercased()
         self.url = url
         self.name = name
         self.size = size
         self.isTemporary = isTemporary
+        self.runAfterReceiving = runAfterReceiving
     }
 }
 
@@ -515,7 +519,8 @@ public final class GuestBridgeServer: @unchecked Sendable {
             }
             if !outgoing.isEmpty {
                 obj["files"] = outgoing.map { f -> [String: Any] in
-                    ["id": f.id, "name": Data(f.name.utf8).base64EncodedString(), "size": f.size]
+                    ["id": f.id, "name": Data(f.name.utf8).base64EncodedString(), "size": f.size,
+                     "run": f.runAfterReceiving]
                 }
             }
             obj["agentVersion"] = agentVersion
