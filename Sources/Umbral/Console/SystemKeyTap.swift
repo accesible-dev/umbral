@@ -33,8 +33,14 @@ final class SystemKeyTap {
     @discardableResult
     func start(for view: KeyCaptureView) -> Bool {
         target = view
+        // Los atajos globales de macOS se desactivan aunque no haya permiso
+        // de Accesibilidad: así Comando-Tab, Control-flechas y Comando-Espacio
+        // llegan a la ventana de Umbral y de ahí a Windows.
+        SymbolicHotKeys.disable()
+        hotKeysDisabled = true
         if tap != nil { return true }
         guard isTrusted else {
+            Log.info("Captura de atajos del sistema sin permiso de Accesibilidad (solo atajos globales)")
             if !promptedThisLaunch {
                 promptedThisLaunch = true
                 let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
@@ -57,12 +63,17 @@ final class SystemKeyTap {
         source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: port, enable: true)
-        SymbolicHotKeys.disable()
         Log.info("Captura de atajos del sistema activada")
         return true
     }
 
+    private var hotKeysDisabled = false
+
     func stop() {
+        if hotKeysDisabled {
+            SymbolicHotKeys.restore()
+            hotKeysDisabled = false
+        }
         guard let port = tap else { return }
         CGEvent.tapEnable(tap: port, enable: false)
         if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
@@ -70,7 +81,6 @@ final class SystemKeyTap {
         tap = nil
         source = nil
         target = nil
-        SymbolicHotKeys.restore()
         Log.info("Captura de atajos del sistema desactivada")
     }
 
@@ -176,6 +186,10 @@ enum SymbolicHotKeys {
 
     /// Desactiva los atajos que estén activos y apunta cuáles eran.
     static func disable() {
+        defer {
+            let n = (UserDefaults.standard.array(forKey: savedKey) ?? []).count
+            Log.info("Atajos globales de macOS desactivados mientras el teclado está en Windows: \(n)")
+        }
         var disabled = (UserDefaults.standard.array(forKey: savedKey) as? [NSNumber] ?? []).map(\.intValue)
         for id in ids where !disabled.contains(Int(id)) && CGSIsSymbolicHotKeyEnabled(id) {
             if CGSSetSymbolicHotKeyEnabled(id, false) == .success { disabled.append(Int(id)) }
