@@ -1,0 +1,109 @@
+# Compilación alternativa en Macs Intel de GitHub.
+#
+# Los ejecutores macOS con Apple Silicon a veces no tienen capacidad y los
+# trabajos se cancelan tras quedarse en cola. Este flujo compila Umbral para
+# Apple Silicon (arm64) en un Mac Intel, ejecuta las pruebas unitarias y
+# reutiliza el QEMU ya integrado y probado de la última versión publicada
+# (QEMU no cambia entre versiones de Umbral). Con «[publicar]» en el mensaje
+# del commit publica la versión si el flujo principal no lo ha hecho antes.
+name: Compilar en Mac Intel (alternativa)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versión
+        id: version
+        run: |
+          echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+          echo "build=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Herramientas
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          swift --version
+
+      - name: Comprobar cadenas traducidas
+        run: python3 tools/gen_strings.py --check
+
+      - name: Pruebas unitarias (x86_64)
+        run: swift test --parallel
+
+      - name: Compilar Umbral.app para Apple Silicon (sin QEMU)
+        env:
+          UMBRAL_REPO: ${{ github.repository }}
+          UMBRAL_SKIP_QEMU: "1"
+        run: scripts/build-app.sh "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}"
+
+      - name: Reutilizar el QEMU de la última versión publicada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p previa
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'Umbral-*.dmg' --dir previa
+          DMG="$(ls previa/Umbral-*.dmg | head -1)"
+          echo "QEMU tomado de $DMG"
+          MNT="$(mktemp -d)"
+          hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$MNT"
+          OLD="$MNT/Umbral.app/Contents"
+          NEW="build/Umbral.app/Contents"
+          cp -p "$OLD/MacOS/"qemu-* "$NEW/MacOS/"
+          [ -f "$OLD/MacOS/swtpm" ] && cp -p "$OLD/MacOS/"swtpm* "$NEW/MacOS/" || true
+          rm -rf "$NEW/Frameworks" && cp -R "$OLD/Frameworks" "$NEW/Frameworks"
+          rm -rf "$NEW/Resources/qemu" && cp -R "$OLD/Resources/qemu" "$NEW/Resources/qemu"
+          hdiutil detach "$MNT"
+          scripts/sign.sh build/Umbral.app
+
+      - name: Comprobar la app compilada
+        run: |
+          APP=build/Umbral.app
+          lipo -archs "$APP/Contents/MacOS/Umbral" | grep -qx arm64
+          lipo -archs "$APP/Contents/MacOS/qemu-system-aarch64" | grep -qx arm64
+          plutil -p "$APP/Contents/Info.plist" | grep -E "CFBundleShortVersionString|UmbralGitHubRepository"
+          codesign -d --entitlements - "$APP/Contents/MacOS/qemu-system-aarch64" | grep -q hypervisor
+          test -f "$APP/Contents/Resources/qemu/edk2-aarch64-code.fd"
+
+      - name: Crear DMG y ZIP
+        run: |
+          scripts/make-dmg.sh "${{ steps.version.outputs.version }}"
+          cd build
+          ditto -c -k --sequesterRsrc --keepParent Umbral.app "Umbral-${{ steps.version.outputs.version }}-app.zip"
+
+      - name: Subir artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: Umbral-${{ steps.version.outputs.version }}-intel-build
+          path: |
+            build/Umbral-*.dmg
+            build/Umbral-*.dmg.sha256
+            build/Umbral-*-app.zip
+          if-no-files-found: error
+
+      - name: Publicar la versión (commits con «[publicar]»)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La versión $TAG ya existe: no se publica de nuevo."
+            exit 0
+          fi
+          gh release create "$TAG" build/Umbral-*.dmg build/Umbral-*.dmg.sha256 build/Umbral-*-app.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Umbral $VERSION" --notes-file docs/NOTAS_VERSION.md --latest
