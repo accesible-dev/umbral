@@ -96,6 +96,13 @@ Menú Máquina, «Leer la pantalla de Windows» (Opción-Comando-L). Con el tecl
 
 Menú Máquina, «Instalar un programa en Windows…». Elige el instalador en el Mac (.exe, .msi o .msix, por ejemplo el de JAWS, descargado desde la web de Freedom Scientific). Umbral lo pasa a Windows y lo abre allí; pasa el teclado a Windows para seguir la instalación con el lector de pantalla.
 
+## Si VoiceOver o algún atajo interfiere con Windows
+
+- Para usar Windows, desactiva VoiceOver con Comando-F5 después de pasar el teclado a Windows, y vuelve a activarlo con Comando-F5 al devolver el teclado al Mac. Si VoiceOver está activo, se queda las combinaciones con Control y Opción (su tecla VO) y no llegan a Windows.
+- Si alguna combinación con teclas F no llega a Windows (por ejemplo Alt-F4), pulsa también Fn: Fn-Comando-F4 con la distribución de PC.
+- Si te resulta más cómodo, cambia la distribución de las teclas Comando y Opción en la configuración de la máquina («Como un PC» o «Como un Mac»).
+- Umbral intenta hacer todo esto solo (desactivar VoiceOver y enviar las teclas F sin Fn) con el permiso de Accesibilidad, pero en algunos Macs macOS no lo aplica a Umbral porque la app no está firmada por Apple. En ese caso, usa los pasos de arriba.
+
 ## VoiceOver y el lector de Windows
 
 Por defecto, al pasar el teclado a Windows Umbral desactiva VoiceOver, y lo vuelve a activar al devolver el teclado al Mac (con Control-Comando-Escape, al cambiar de ventana o al salir de Umbral). Así solo habla el lector de Windows y las combinaciones con Control y Opción, que VoiceOver usa como tecla VO, llegan a Windows (por ejemplo Control-Windows-Intro para el Narrador). Necesita el permiso de Accesibilidad. Se puede desactivar en Ajustes de Umbral, Teclado. Si Umbral se cerrara de golpe con el teclado en Windows, activa VoiceOver con Comando-F5.

@@ -86,3 +86,7 @@ En el teclado del Mac, F1 a F12 son por defecto teclas especiales (brillo, volum
 ## Teclas Comando y Opción en Windows
 
 Por defecto (distribución «Como un PC»), con el teclado en Windows las teclas están en el mismo sitio que en un teclado de PC: Comando, junto a la barra espaciadora, es Alt, y Opción es la tecla Windows. Así, Comando-Tabulador es Alt-Tabulador y Comando-F4 es Alt-F4. En la configuración de la máquina, «Distribución de las teclas Comando y Opción», se puede elegir «Como un Mac» (Comando es Windows y Opción es Alt).
+
+## Si un atajo no llega a Windows
+
+Desactiva VoiceOver con Comando-F5 mientras usas Windows (VoiceOver se queda las combinaciones con Control y Opción). Para las teclas F, pulsa también Fn. También puedes cambiar la distribución de Comando y Opción en la configuración de la máquina.

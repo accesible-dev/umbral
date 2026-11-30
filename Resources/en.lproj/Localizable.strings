@@ -119,7 +119,7 @@
 "console.view.help" = "Press Control Command E to send the keyboard to Windows and Control Command Escape to return.";
 "console.view.label" = "Windows screen";
 "console.voAutoOff" = "VoiceOver has been turned off so it doesn't clash with the Windows screen reader; it will turn back on when the keyboard returns to the Mac.";
-"console.voHint" = "Turn VoiceOver off with Command F5 so it doesn't clash with the Windows screen reader.";
+"console.voHint" = "To use Windows, turn VoiceOver off with Command F5 so Control and Option combinations reach Windows and only the Windows screen reader speaks. If a combination does not get through, also press Fn or change the key layout in the machine settings.";
 "console.voOnHint" = "You can turn VoiceOver on with Command F5.";
 "detail.actions" = "Actions";
 "detail.agent" = "Umbral agent in Windows";

@@ -1,3 +1,4 @@
-Umbral 2.5
+Umbral 2.6
 
-- Nuevo botón en Ajustes de Umbral, apartado Teclado: «Dar permiso de Accesibilidad…». Abre directamente la lista de Privacidad y seguridad, Accesibilidad, y explica qué hacer. Encima del botón se indica si el permiso está concedido. Con el permiso, las teclas F funcionan en Windows sin pulsar Fn y VoiceOver se desactiva solo al pasar el teclado a Windows.
+- Al pasar el teclado a Windows, Umbral explica qué hacer para que no haya interferencias: desactivar VoiceOver con Comando-F5 mientras usas Windows, y si alguna combinación no llega, pulsar también Fn o cambiar la distribución de las teclas en la configuración de la máquina. La ayuda incluye una sección nueva, «Si VoiceOver o algún atajo interfiere con Windows».
+- La desactivación automática de VoiceOver y las teclas F sin Fn siguen disponibles cuando macOS concede el permiso de Accesibilidad, pero en algunos Macs no lo aplica porque Umbral no está firmada por Apple.
