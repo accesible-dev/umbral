@@ -58,7 +58,7 @@ jobs:
     needs: attach
     # En una publicación solo se compila si no había DMG que reutilizar.
     if: ${{ always() && (github.event_name != 'release' || needs.attach.outputs.fallback == 'true') }}
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       HAS_SIGNING: ${{ secrets.MACOS_CERTIFICATE != '' }}
