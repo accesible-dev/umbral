@@ -23,6 +23,8 @@ final class KeyCaptureView: NSView {
     /// El teclado volvió al Mac sin que la persona lo pidiera (otra ventana,
     /// Launchpad, una tecla de función del Mac…): se recupera al volver.
     var releasedByFocusLoss = false
+    /// La imagen ocupa toda la vista (pantalla completa, estirada).
+    var fillsWholeView = false
     /// Avisa de que el teclado ha vuelto al Mac sin pedirlo.
     var onFocusLost: (() -> Void)?
     private var modifierDown: [UInt16: Bool] = [:]
@@ -283,6 +285,11 @@ final class KeyCaptureView: NSView {
     private func imagePoint(for event: NSEvent) -> (x: Int, y: Int)? {
         guard guestScreenSize.width > 0, guestScreenSize.height > 0 else { return nil }
         let p = convert(event.locationInWindow, from: nil)
+        if fillsWholeView {
+            let rx = p.x / bounds.width, ry = 1 - p.y / bounds.height
+            guard (0...1).contains(rx), (0...1).contains(ry) else { return nil }
+            return (Int(rx * 32767), Int(ry * 32767))
+        }
         let scale = min(bounds.width / guestScreenSize.width, bounds.height / guestScreenSize.height)
         let w = guestScreenSize.width * scale, h = guestScreenSize.height * scale
         let ox = (bounds.width - w) / 2, oy = (bounds.height - h) / 2

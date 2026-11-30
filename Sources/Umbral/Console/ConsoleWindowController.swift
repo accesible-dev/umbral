@@ -51,6 +51,24 @@ final class ConsoleWindowController: NSWindowController, NSWindowDelegate {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) no se usa") }
 
+    private var normalTop = NSLayoutConstraint()
+    private var fullScreenTop = NSLayoutConstraint()
+
+    /// En pantalla completa la imagen de Windows ocupa toda la pantalla: se
+    /// oculta la barra de estado y la imagen se estira hasta los bordes (sin
+    /// franjas negras aunque la proporción no coincida exactamente).
+    private func setFullScreenLayout(_ full: Bool) {
+        statusLabel.isHidden = full
+        captureButton.isHidden = full || captureView.isCaptured
+        normalTop.isActive = !full
+        fullScreenTop.isActive = full
+        imageView.imageScaling = full ? .scaleAxesIndependently : .scaleProportionallyUpOrDown
+        captureView.fillsWholeView = full
+    }
+
+    func windowWillEnterFullScreen(_ notification: Notification) { setFullScreenLayout(true) }
+    func windowWillExitFullScreen(_ notification: Notification) { setFullScreenLayout(false) }
+
     private func buildContent() {
         guard let content = window?.contentView else { return }
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -73,13 +91,15 @@ final class ConsoleWindowController: NSWindowController, NSWindowDelegate {
         content.addSubview(captureView)
         captureView.addSubview(imageView)
 
+        normalTop = captureView.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 8)
+        fullScreenTop = captureView.topAnchor.constraint(equalTo: content.topAnchor)
         NSLayoutConstraint.activate([
             statusLabel.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
             statusLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 14),
             statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: captureButton.leadingAnchor, constant: -10),
             captureButton.centerYAnchor.constraint(equalTo: statusLabel.centerYAnchor),
             captureButton.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -14),
-            captureView.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 8),
+            normalTop,
             captureView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             captureView.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             captureView.bottomAnchor.constraint(equalTo: content.bottomAnchor),
