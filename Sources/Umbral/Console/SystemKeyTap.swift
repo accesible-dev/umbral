@@ -57,6 +57,7 @@ final class SystemKeyTap {
         source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: port, enable: true)
+        SymbolicHotKeys.disable()
         Log.info("Captura de atajos del sistema activada")
         return true
     }
@@ -69,6 +70,7 @@ final class SystemKeyTap {
         tap = nil
         source = nil
         target = nil
+        SymbolicHotKeys.restore()
         Log.info("Captura de atajos del sistema desactivada")
     }
 
@@ -149,3 +151,50 @@ private func systemKeyTapCallback(proxy: CGEventTapProxy, type: CGEventType, eve
 private struct TapResult: @unchecked Sendable {
     let value: Unmanaged<CGEvent>?
 }
+
+
+/// Atajos globales de macOS («symbolic hotkeys»): Comando-Tabulador,
+/// Comando-Espacio, Control con flechas (Mission Control y escritorios),
+/// Launchpad… El servidor de ventanas los atiende antes que cualquier
+/// captura de teclado, así que mientras el teclado está en Windows se
+/// desactivan y después se restauran tal como estaban. Es la misma técnica
+/// que usan otras apps de código abierto (por ejemplo, AltTab).
+@MainActor
+enum SymbolicHotKeys {
+    /// Identificadores de los atajos que Windows necesita.
+    static let ids: [Int32] = [
+        1, 2, 6,                    // Comando-Tab, Comando-Mayúsculas-Tab, Comando-º
+        32, 33, 34, 35, 36, 37,     // Mission Control, ventanas de la app, Escritorio
+        60, 61,                     // Control-Espacio (fuente de entrada)
+        64, 65,                     // Spotlight
+        79, 80, 81, 82,             // Control-flechas izquierda/derecha (escritorios)
+        118, 119, 120, 121,         // Control-1…4 (ir al escritorio)
+        160, 162, 163, 175, 190, 222 // Launchpad, Centro de notificaciones y otros
+    ]
+
+    private static let savedKey = "umbralDisabledSymbolicHotKeys"
+
+    /// Desactiva los atajos que estén activos y apunta cuáles eran.
+    static func disable() {
+        var disabled = (UserDefaults.standard.array(forKey: savedKey) as? [NSNumber] ?? []).map(\.intValue)
+        for id in ids where !disabled.contains(Int(id)) && CGSIsSymbolicHotKeyEnabled(id) {
+            if CGSSetSymbolicHotKeyEnabled(id, false) == .success { disabled.append(Int(id)) }
+        }
+        UserDefaults.standard.set(disabled, forKey: savedKey)
+    }
+
+    /// Vuelve a activar solo los que desactivó Umbral (también al abrir la
+    /// app, por si se cerró de golpe con el teclado en Windows).
+    static func restore() {
+        let disabled = (UserDefaults.standard.array(forKey: savedKey) as? [NSNumber] ?? []).map(\.int32Value)
+        for id in disabled { _ = CGSSetSymbolicHotKeyEnabled(id, true) }
+        UserDefaults.standard.removeObject(forKey: savedKey)
+    }
+}
+
+// Funciones del servidor de ventanas de macOS (CoreGraphics/SkyLight).
+@_silgen_name("CGSSetSymbolicHotKeyEnabled")
+private func CGSSetSymbolicHotKeyEnabled(_ hotKey: Int32, _ isEnabled: Bool) -> CGError
+
+@_silgen_name("CGSIsSymbolicHotKeyEnabled")
+private func CGSIsSymbolicHotKeyEnabled(_ hotKey: Int32) -> Bool

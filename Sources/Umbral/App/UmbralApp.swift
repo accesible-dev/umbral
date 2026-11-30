@@ -32,6 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Log.info("Umbral iniciado")
         Task { await KeyboardRemapper.shared.recoverIfNeeded() }
+        // Por si Umbral se cerró de golpe con el teclado en Windows.
+        SymbolicHotKeys.restore()
         Task {
             // Se espera un poco para que la ventana y VoiceOver estén listos.
             try? await Task.sleep(nanoseconds: 3_000_000_000)
@@ -83,6 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         KeyboardRemapper.shared.deactivateSynchronously()
+        SymbolicHotKeys.restore()
         // Si se sale con el teclado en Windows, VoiceOver vuelve a activarse.
         VoiceOverSwitch.shared.keyboardToMac()
         AppUpdater.shared.installPendingOnQuit()
