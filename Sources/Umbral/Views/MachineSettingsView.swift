@@ -79,7 +79,10 @@ struct MachineSettingsView: View {
                 Section(L10n.tr("settings.keyboard")) {
                     Toggle(L10n.tr("settings.capsInsert"), isOn: $draft.capsLockAsInsert)
                     Text(L10n.tr("settings.capsInsert.help")).font(.callout).foregroundStyle(.secondary)
-                    Toggle(L10n.tr("settings.cmdWin"), isOn: $draft.commandAsWindowsKey)
+                    Picker(L10n.tr("settings.keyLayout"), selection: $draft.keyLayout) {
+                        ForEach(KeyLayout.allCases, id: \.self) { Text($0.localizedName).tag($0) }
+                    }
+                    Text(L10n.tr("settings.keyLayout.help")).font(.callout).foregroundStyle(.secondary)
                     Picker(L10n.tr("settings.layout"), selection: $draft.keyboardLayout) {
                         ForEach(WindowsLanguage.all) { Text($0.localizedName).tag($0.tag) }
                     }
@@ -177,7 +180,7 @@ struct MachineSettingsView: View {
             c.name = d.name
             c.clipboardSharing = d.clipboardSharing
             c.capsLockAsInsert = d.capsLockAsInsert
-            c.commandAsWindowsKey = d.commandAsWindowsKey
+            c.keyLayout = d.keyLayout
             c.keyboardLayout = d.keyboardLayout
             c.exchangeDiskGB = d.exchangeDiskGB
             c.fileSharing = d.fileSharing

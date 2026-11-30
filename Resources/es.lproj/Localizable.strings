@@ -254,6 +254,8 @@
 "key.space" = "Espacio";
 "key.tab" = "Tabulador";
 "key.up" = "Flecha arriba";
+"keyLayout.mac" = "Como un Mac (Comando es Windows, Opción es Alt)";
+"keyLayout.pc" = "Como un PC (Comando es Alt, Opción es Windows)";
 "language.en-GB" = "Inglés (internacional)";
 "language.en-US" = "Inglés (Estados Unidos)";
 "language.es-ES" = "Español (España)";
@@ -343,13 +345,14 @@
 "settings.capsInsert" = "Bloq Mayús como tecla del lector de pantalla (Insertar)";
 "settings.capsInsert.help" = "Mientras el teclado está en Windows, Bloq Mayús funciona como Insertar para NVDA, JAWS y el Narrador. Al volver al Mac se restaura.";
 "settings.clipboard" = "Compartir el portapapeles de texto";
-"settings.cmdWin" = "Comando funciona como tecla Windows";
 "settings.cpu" = "Núcleos";
 "settings.disk" = "Disco";
 "settings.disk.hint" = "El disco solo se puede ampliar. Windows ampliará la unidad C automáticamente.";
 "settings.display" = "Pantalla";
 "settings.exchangeSize %ld" = "Tamaño del disco de intercambio: %ld GB";
 "settings.fileSharing" = "Compartir archivos entre el Mac y Windows";
+"settings.keyLayout" = "Distribución de las teclas Comando y Opción";
+"settings.keyLayout.help" = "Como un PC: las teclas quedan en el mismo sitio que en un teclado de Windows. Comando, junto a la barra espaciadora, es Alt (Alt-Tabulador, Alt-F4) y Opción es la tecla Windows. Como un Mac: Comando es la tecla Windows y Opción es Alt, como en Boot Camp. Control es Control en los dos casos. Control-Comando-Escape siempre devuelve el teclado al Mac.";
 "settings.keyboard" = "Teclado";
 "settings.layout" = "Distribución de teclado para escribir el portapapeles";
 "settings.locked" = "La máquina está encendida: algunos ajustes solo se pueden cambiar con ella apagada.";

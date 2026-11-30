@@ -10,7 +10,7 @@ import UmbralCore
 /// flechas (Mission Control y escritorios) y la fila superior de teclas
 /// (brillo, volumen, Launchpad…). Con un «event tap» de macOS, Umbral recibe
 /// esas teclas primero y las envía a Windows. La fila superior se convierte
-/// en F1–F12, así que Opción-F4 llega como Alt-F4 sin pulsar Fn.
+/// en F1–F12, así que Alt-F4 llega sin pulsar Fn.
 ///
 /// Necesita el permiso de Accesibilidad (Ajustes del Sistema, Privacidad y
 /// seguridad, Accesibilidad). Sin él, Umbral funciona como antes.

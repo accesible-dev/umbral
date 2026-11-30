@@ -40,6 +40,17 @@ public enum DisplayMode: String, Codable, CaseIterable, Sendable {
     public var localizedName: String { L10n.tr("display.\(rawValue)") }
 }
 
+/// Qué hacen en Windows las teclas Comando y Opción del Mac.
+public enum KeyLayout: String, Codable, CaseIterable, Sendable {
+    /// Por posición, como un teclado de PC: la tecla junto a la barra
+    /// espaciadora (Comando) es Alt y la siguiente (Opción) es Windows.
+    case pc
+    /// Por función, como Boot Camp: Comando es Windows y Opción es Alt.
+    case mac
+
+    public var localizedName: String { L10n.tr("keyLayout.\(rawValue)") }
+}
+
 /// Tarjeta de sonido que ve Windows.
 public enum SoundCard: String, Codable, CaseIterable, Sendable {
     /// Audio USB (controlador integrado de Windows ARM).
@@ -131,8 +142,10 @@ public struct VMConfiguration: Codable, Identifiable, Hashable, Sendable {
     /// Convierte Bloq Mayús en la tecla Insertar mientras el teclado está en
     /// Windows, para usarla como tecla modificadora de NVDA, JAWS o Narrador.
     public var capsLockAsInsert: Bool
-    /// La tecla Comando actúa como tecla Windows.
-    public var commandAsWindowsKey: Bool
+    /// Distribución de Comando y Opción (por defecto, como un PC).
+    public var keyLayout: KeyLayout
+    /// La tecla Comando actúa como tecla Windows (distribución «como un Mac»).
+    public var commandAsWindowsKey: Bool { keyLayout == .mac }
 
     // Puente con Windows (agente de Umbral dentro del invitado)
     public var bridgePort: UInt16
@@ -182,7 +195,7 @@ public struct VMConfiguration: Codable, Identifiable, Hashable, Sendable {
         self.usbPolicy = .keepOnMac
         self.exchangeDiskGB = 8
         self.capsLockAsInsert = true
-        self.commandAsWindowsKey = true
+        self.keyLayout = .pc
         self.bridgePort = 0
         self.bridgeToken = VMConfiguration.randomToken()
         self.clipboardSharing = true
@@ -204,7 +217,7 @@ public struct VMConfiguration: Codable, Identifiable, Hashable, Sendable {
         case installState, installerISOPath, windowsLanguage, keyboardLayout, edition
         case screenReader, windowsUserName, computerName, displayMode, tpmEnabled
         case audioEnabled, audioBufferMs, soundCard, networkEnabled, macAddress, portForwards
-        case usbPolicy, exchangeDiskGB, capsLockAsInsert, commandAsWindowsKey
+        case usbPolicy, exchangeDiskGB, capsLockAsInsert, keyLayout
         case bridgePort, bridgeToken, clipboardSharing, pendingPartitionExtend
         case fileSharing, rollbackMode, autoStart, autoSnapshotsKeep, microphoneEnabled
     }
@@ -240,7 +253,9 @@ public struct VMConfiguration: Codable, Identifiable, Hashable, Sendable {
         usbPolicy = try c.decodeIfPresent(USBPolicy.self, forKey: .usbPolicy) ?? usbPolicy
         exchangeDiskGB = try c.decodeIfPresent(Int.self, forKey: .exchangeDiskGB) ?? exchangeDiskGB
         capsLockAsInsert = try c.decodeIfPresent(Bool.self, forKey: .capsLockAsInsert) ?? capsLockAsInsert
-        commandAsWindowsKey = try c.decodeIfPresent(Bool.self, forKey: .commandAsWindowsKey) ?? commandAsWindowsKey
+        // Desde la 2.2 la distribución por defecto es la de un PC, también en
+        // las máquinas ya creadas (antes no se podía elegir).
+        keyLayout = try c.decodeIfPresent(KeyLayout.self, forKey: .keyLayout) ?? .pc
         bridgePort = try c.decodeIfPresent(UInt16.self, forKey: .bridgePort) ?? 0
         bridgeToken = try c.decodeIfPresent(String.self, forKey: .bridgeToken) ?? bridgeToken
         clipboardSharing = try c.decodeIfPresent(Bool.self, forKey: .clipboardSharing) ?? clipboardSharing

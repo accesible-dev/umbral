@@ -81,4 +81,8 @@ Comando-Tab, Comando-Espacio, Comando-F5 (VoiceOver), Control-Flechas (Mission C
 
 ## Teclas de función (F1 a F12)
 
-En el teclado del Mac, F1 a F12 son por defecto teclas especiales (brillo, volumen, Launchpad…) y macOS las usa antes de que lleguen a Windows. Desde la versión 2.0, con el permiso de Accesibilidad, Umbral las envía a Windows sin pulsar Fn. Sin ese permiso, para enviarlas a Windows pulsa también Fn (o la tecla del globo): por ejemplo, Fn-Opción-F4 es Alt-F4 en Windows. También puedes activar en Ajustes del Sistema, Teclado, «Atajos de teclado…», «Teclas de función», la opción «Usar las teclas F1, F2, etc. como teclas de función estándar».
+En el teclado del Mac, F1 a F12 son por defecto teclas especiales (brillo, volumen, Launchpad…) y macOS las usa antes de que lleguen a Windows. Desde la versión 2.0, con el permiso de Accesibilidad, Umbral las envía a Windows sin pulsar Fn. Sin ese permiso, para enviarlas a Windows pulsa también Fn (o la tecla del globo): por ejemplo, Fn-Comando-F4 es Alt-F4 con la distribución de PC (Fn-Opción-F4 con la de Mac) en Windows. También puedes activar en Ajustes del Sistema, Teclado, «Atajos de teclado…», «Teclas de función», la opción «Usar las teclas F1, F2, etc. como teclas de función estándar».
+
+## Teclas Comando y Opción en Windows
+
+Por defecto (distribución «Como un PC»), con el teclado en Windows las teclas están en el mismo sitio que en un teclado de PC: Comando, junto a la barra espaciadora, es Alt, y Opción es la tecla Windows. Así, Comando-Tabulador es Alt-Tabulador y Comando-F4 es Alt-F4. En la configuración de la máquina, «Distribución de las teclas Comando y Opción», se puede elegir «Como un Mac» (Comando es Windows y Opción es Alt).

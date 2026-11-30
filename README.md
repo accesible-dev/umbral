@@ -12,7 +12,7 @@ Umbral es una aplicación libre y gratuita para Macs con Apple Silicon que desca
 - Instala Windows sin ninguna interacción: particiones, cuenta local (sin cuenta de Microsoft), sin pantallas de configuración inicial.
 - Activa el Narrador en el primer inicio de sesión o instala NVDA automáticamente.
 - Anuncia por voz cada paso: descarga, reinicios, progreso y cuándo Windows está listo.
-- Consola con captura y liberación del teclado por atajo; Comando es la tecla Windows y Bloq Mayús la tecla del lector de pantalla.
+- Consola con captura y liberación del teclado por atajo; las teclas Comando y Opción se colocan como en un PC (o como en un Mac, a elegir) y Bloq Mayús es la tecla del lector de pantalla.
 - Abrir aplicaciones de Windows desde el Mac e imprimir en la impresora del Mac desde Windows.
 - Portapapeles de texto compartido y envío de archivos en los dos sentidos (también arrastrando), disco de intercambio, instantáneas, modo deshacer, copias de seguridad, clonación, varias máquinas, arranque automático, reenvío de puertos y USB experimental.
 - Interfaz en español e inglés, menús nativos con atajos, ayuda integrada.

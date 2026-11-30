@@ -25,7 +25,7 @@ Leyenda:
 | Disco dinámico (qcow2) y ampliación posterior con extensión automática de C: | `qemu-img create/resize` | Pendiente |
 | Iniciar, pausar, reanudar, apagar, forzar apagado, reiniciar | Pausa y reanudación por QMP | Sí (iniciar y apagar) |
 | Teclado en Windows: capturar y devolver con atajo, botón o menú | Envío de teclas por QMP | Sí (botón, menú y Control-Comando-Escape) |
-| Comando como tecla Windows, Bloq Mayús como Insertar (tecla del lector) | Tabla de teclas y `hidutil` | Sí (Comando como Windows) |
+| Distribución de Comando y Opción como un PC (por defecto) o como un Mac; Bloq Mayús como Insertar (tecla del lector) | Tabla de teclas y `hidutil` | Sí (como un Mac); como un PC pendiente |
 | Restauración del teclado si Umbral se cierra de forma inesperada | — | Pendiente |
 | Portapapeles de texto compartido en ambos sentidos | Puente HTTP real en 127.0.0.1 | Sí |
 | Imágenes en el portapapeles en ambos sentidos | Publicación de PNG | Sí (del Mac a Windows) |

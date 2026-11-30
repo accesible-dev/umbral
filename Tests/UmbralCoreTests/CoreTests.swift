@@ -131,6 +131,21 @@ final class QEMUCommandTests: XCTestCase {
         XCTAssertTrue(audiodev.contains("out.buffer-length=80000"), audiodev)
     }
 
+    func testKeyLayoutDefaultsToPC() throws {
+        let c = VMConfiguration(name: "P", cpuCount: 4, memoryMB: 8192, diskGB: 64)
+        XCTAssertEqual(c.keyLayout, .pc)
+        XCTAssertFalse(c.commandAsWindowsKey)
+        // Una configuración antigua (con commandAsWindowsKey) pasa a la de PC.
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(c)) as! [String: Any]
+        json.removeValue(forKey: "keyLayout")
+        json["commandAsWindowsKey"] = true
+        let old = try JSONDecoder().decode(VMConfiguration.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(old.keyLayout, .pc)
+        var mac = c; mac.keyLayout = .mac
+        let back = try JSONDecoder().decode(VMConfiguration.self, from: JSONEncoder().encode(mac))
+        XCTAssertTrue(back.commandAsWindowsKey)
+    }
+
     func testOldAudioBufferIsMigrated() throws {
         var c = VMConfiguration(name: "Prueba", cpuCount: 4, memoryMB: 8192, diskGB: 64)
         c.audioBufferMs = 20

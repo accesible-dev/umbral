@@ -254,6 +254,8 @@
 "key.space" = "Space";
 "key.tab" = "Tab";
 "key.up" = "Up Arrow";
+"keyLayout.mac" = "Like a Mac (Command is Windows, Option is Alt)";
+"keyLayout.pc" = "Like a PC (Command is Alt, Option is Windows)";
 "language.en-GB" = "English (International)";
 "language.en-US" = "English (United States)";
 "language.es-ES" = "Spanish (Spain)";
@@ -343,13 +345,14 @@
 "settings.capsInsert" = "Caps Lock as screen reader key (Insert)";
 "settings.capsInsert.help" = "While the keyboard is in Windows, Caps Lock works as Insert for NVDA, JAWS and Narrator. It's restored when you return to the Mac.";
 "settings.clipboard" = "Share the text clipboard";
-"settings.cmdWin" = "Command works as the Windows key";
 "settings.cpu" = "Cores";
 "settings.disk" = "Disk";
 "settings.disk.hint" = "The disk can only grow. Windows will extend drive C automatically.";
 "settings.display" = "Display";
 "settings.exchangeSize %ld" = "Exchange disk size: %ld GB";
 "settings.fileSharing" = "Share files between the Mac and Windows";
+"settings.keyLayout" = "Command and Option key layout";
+"settings.keyLayout.help" = "Like a PC: the keys are in the same place as on a Windows keyboard. Command, next to the space bar, is Alt (Alt-Tab, Alt-F4) and Option is the Windows key. Like a Mac: Command is the Windows key and Option is Alt, as in Boot Camp. Control is Control in both cases. Control-Command-Escape always returns the keyboard to the Mac.";
 "settings.keyboard" = "Keyboard";
 "settings.layout" = "Keyboard layout for typing the clipboard";
 "settings.locked" = "The machine is running: some settings can only be changed when it's shut down.";

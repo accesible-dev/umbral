@@ -50,7 +50,7 @@ Antes de empezar: anota el modelo del Mac, la versión de macOS, la memoria y la
 | D4 | Narrador: Bloq Mayús + Flecha derecha | El Narrador lee el siguiente elemento |
 | D5 | NVDA: Bloq Mayús + T, Bloq Mayús + F7 | NVDA lee el título / abre la lista de elementos |
 | D6 | JAWS (instalado a mano): Bloq Mayús + T, Bloq Mayús + F5 | JAWS responde |
-| D7 | Comando (tecla Windows) sola | Abre el menú Inicio |
+| D7 | Opción (tecla Windows con la distribución de PC) sola | Abre el menú Inicio |
 | D8 | Comando-E, Comando-R, Alt-Tab, Alt-F4 | Explorador, Ejecutar, cambio de ventana, cerrar |
 | D9 | Control-Comando-Intro | El Narrador se activa o desactiva |
 | D10 | Escribir eñes, tildes, ¿, ¡, @, € en el Bloc de notas | Aparecen correctamente |

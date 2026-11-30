@@ -44,7 +44,7 @@ La ventana de Windows se abre con Comando-Intro. Dentro de ella:
 
 Dentro de Windows:
 
-- Comando funciona como la tecla Windows. Opción funciona como Alt.
+- Por defecto las teclas están en el mismo sitio que en un teclado de PC: Comando (junto a la barra espaciadora) es Alt y Opción es la tecla Windows. Se puede cambiar a «Como un Mac» (Comando es Windows y Opción es Alt) en la configuración de la máquina, «Distribución de las teclas Comando y Opción».
 - Bloq Mayús funciona como la tecla Insertar, que es la tecla del lector de pantalla para NVDA, JAWS y el Narrador. Se puede mantener pulsada. Al volver al Mac, Bloq Mayús vuelve a ser normal.
 - Control-Comando-Intro activa o desactiva el Narrador (es Control-Windows-Intro).
 - Función-Borrar es Suprimir. Las teclas de función se envían si están configuradas como estándar en el Mac.
@@ -91,7 +91,7 @@ Menú Máquina, «Instalar un programa en Windows…». Elige el instalador en e
 
 ## Atajos del sistema en Windows
 
-Con el teclado en Windows, Umbral también envía a Windows las combinaciones que normalmente se queda macOS: Comando-Tabulador (Alt-Tabulador si Comando es la tecla Windows), Control con las flechas, y la fila de teclas F sin pulsar Fn (Opción-F4 es Alt-F4). La primera vez macOS pide el permiso de Accesibilidad: en Ajustes del Sistema, Privacidad y seguridad, Accesibilidad, activa Umbral. Si alguna actualización de Umbral hace que deje de funcionar, desactiva y vuelve a activar Umbral en esa lista. Comando-F5 sigue activando y desactivando VoiceOver, y Control-Comando-Escape devuelve el teclado al Mac. Se puede desactivar en Ajustes de Umbral, Teclado.
+Con el teclado en Windows, Umbral también envía a Windows las combinaciones que normalmente se queda macOS: Comando-Tabulador (que con la distribución de PC es Alt-Tabulador), Control con las flechas, y la fila de teclas F sin pulsar Fn (con la distribución de PC, Comando-F4 es Alt-F4). La primera vez macOS pide el permiso de Accesibilidad: en Ajustes del Sistema, Privacidad y seguridad, Accesibilidad, activa Umbral. Si alguna actualización de Umbral hace que deje de funcionar, desactiva y vuelve a activar Umbral en esa lista. Comando-F5 sigue activando y desactivando VoiceOver, y Control-Comando-Escape devuelve el teclado al Mac. Se puede desactivar en Ajustes de Umbral, Teclado.
 
 ## Abrir aplicaciones de Windows desde el Mac
 
