@@ -260,8 +260,10 @@ public final class QMPClient: @unchecked Sendable {
     }
 
     /// Guarda la pantalla actual como PNG (QEMU 7.1 o posterior).
-    public func screendump(to url: URL) async throws {
-        try await execute("screendump", arguments: ["filename": url.path, "format": "png"], timeout: 10)
+    /// Captura de pantalla. Por defecto en PPM: QEMU no la comprime, así que
+    /// Windows apenas se detiene (en PNG la pausa cortaba el sonido).
+    public func screendump(to url: URL, format: String = "ppm") async throws {
+        try await execute("screendump", arguments: ["filename": url.path, "format": format], timeout: 10)
     }
 
     /// Conecta en caliente un archivo de imagen como memoria USB.

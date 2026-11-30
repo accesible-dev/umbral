@@ -585,7 +585,7 @@ final class MachineController: ObservableObject, Identifiable {
             announcer.say(L10n.tr("announce.needsRunning"), kind: .warning); return
         }
         announcer.say(L10n.tr("ocr.reading"))
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("umbral-ocr-\(UUID().uuidString).png")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("umbral-ocr-\(UUID().uuidString).ppm")
         Task { [weak self] in
             guard let self else { return }
             defer { try? FileManager.default.removeItem(at: url) }
@@ -619,8 +619,7 @@ final class MachineController: ObservableObject, Identifiable {
     }
 
     nonisolated static func recognizeText(in url: URL) throws -> String {
-        guard let image = NSImage(contentsOf: url),
-              let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return "" }
+        let cg = try PPMImage.cgImage(contentsOf: url)
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true

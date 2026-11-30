@@ -265,3 +265,25 @@ final class UnattendTests: XCTestCase {
         XCTAssertNil(TimeZoneMapper.windowsID(for: TimeZone(identifier: "Asia/Kathmandu")!))
     }
 }
+
+final class PPMImageTests: XCTestCase {
+    func testDecodesQEMUScreendump() throws {
+        var data = Data("P6\n2 1 255\n".utf8)
+        data.append(contentsOf: [255, 0, 0, 0, 0, 255])
+        let (w, h, rgb) = try PPMImage.decode(data)
+        XCTAssertEqual(w, 2)
+        XCTAssertEqual(h, 1)
+        XCTAssertEqual([UInt8](rgb), [255, 0, 0, 0, 0, 255])
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("umbral-\(UUID().uuidString).ppm")
+        try data.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let image = try PPMImage.cgImage(contentsOf: url)
+        XCTAssertEqual(image.width, 2)
+        XCTAssertEqual(image.height, 1)
+    }
+
+    func testRejectsTruncatedOrOtherFormats() {
+        XCTAssertThrowsError(try PPMImage.decode(Data("P3\n1 1 255\n0 0 0".utf8)))
+        XCTAssertThrowsError(try PPMImage.decode(Data("P6\n2 2 255\n".utf8) + Data([1, 2, 3])))
+    }
+}

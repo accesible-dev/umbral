@@ -24,14 +24,14 @@ final class Preferences: ObservableObject {
     /// Control-flechas, fila de teclas F). Necesita el permiso de Accesibilidad.
     @Published var captureSystemShortcuts: Bool { didSet { d.set(captureSystemShortcuts, forKey: "captureSystemShortcuts") } }
     /// Cada cuántos segundos se actualiza la imagen de Windows en la consola:
-    /// -1 automático (sin imagen con VoiceOver activo), 0 nunca.
-    /// Cada captura detiene QEMU un instante y puede cortar el sonido.
+    /// -1 automático (cada 2 segundos), 0 nunca. Las capturas en PPM apenas
+    /// detienen Windows (las de PNG cortaban el sonido).
     @Published var screenRefreshSeconds: Int { didSet { d.set(screenRefreshSeconds, forKey: "screenRefreshSeconds") } }
 
     /// Intervalo efectivo (nil = no actualizar la imagen).
     var effectiveScreenRefresh: TimeInterval? {
         switch screenRefreshSeconds {
-        case ..<0: return NSWorkspace.shared.isVoiceOverEnabled ? nil : 2
+        case ..<0: return 2
         case 0: return nil
         default: return TimeInterval(screenRefreshSeconds)
         }

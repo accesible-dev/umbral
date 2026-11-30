@@ -22,7 +22,7 @@ final class ConsoleWindowController: NSWindowController, NSWindowDelegate {
         self.machine = machine
         self.captureView = KeyCaptureView(frame: .zero)
         self.shotURL = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("umbral-\(machine.id.uuidString.prefix(8)).png")
+            .appendingPathComponent("umbral-\(machine.id.uuidString.prefix(8)).ppm")
 
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1024, height: 700),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -137,10 +137,10 @@ final class ConsoleWindowController: NSWindowController, NSWindowDelegate {
               machine.isRunning, machine.config.displayMode == .umbralConsole else { return }
         do {
             try await machine.screenshot(to: shotURL)
-            if let image = NSImage(contentsOf: shotURL) {
-                imageView.image = image
-                captureView.guestScreenSize = image.size
-            }
+            let cg = try PPMImage.cgImage(contentsOf: shotURL)
+            let size = NSSize(width: cg.width, height: cg.height)
+            imageView.image = NSImage(cgImage: cg, size: size)
+            captureView.guestScreenSize = size
         } catch {
             // Sin imagen (por ejemplo, durante un reinicio): no es un error para el usuario.
         }
