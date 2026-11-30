@@ -3,6 +3,7 @@ import SwiftUI
 import AppKit
 import UmbralCore
 import ServiceManagement
+import ApplicationServices
 
 @MainActor
 struct PreferencesView: View {
@@ -38,6 +39,9 @@ struct PreferencesView: View {
                 Toggle(L10n.tr("prefs.openConsole"), isOn: $prefs.openConsoleOnStart)
                 Toggle(L10n.tr("prefs.captureOnOpen"), isOn: $prefs.captureOnConsoleOpen)
                 Toggle(L10n.tr("prefs.recaptureOnReturn"), isOn: $prefs.recaptureOnReturn)
+                Text(axTrusted ? L10n.tr("prefs.ax.on") : L10n.tr("prefs.ax.off"))
+                Button(L10n.tr("prefs.ax.open")) { openAccessibilitySettings() }
+                    .accessibilityHint(L10n.tr("prefs.ax.help"))
                 Toggle(L10n.tr("prefs.voiceOverOff"), isOn: $prefs.voiceOverOffInWindows)
                 Text(L10n.tr("prefs.voiceOverOff.help")).font(.callout).foregroundStyle(.secondary)
                 Toggle(L10n.tr("prefs.systemShortcuts"), isOn: $prefs.captureSystemShortcuts)
@@ -70,10 +74,29 @@ struct PreferencesView: View {
         }
         .formStyle(.grouped)
         .frame(width: 560, height: 640)
-        .onAppear { openAtLogin = SMAppService.mainApp.status == .enabled }
+        .onAppear {
+            openAtLogin = SMAppService.mainApp.status == .enabled
+            axTrusted = AXIsProcessTrusted()
+        }
+        // Al volver de Ajustes del Sistema se actualiza el estado del permiso.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            axTrusted = AXIsProcessTrusted()
+        }
     }
 
     @State private var openAtLogin = false
+    @State private var axTrusted = false
+
+    /// Abre la lista de Privacidad y seguridad, Accesibilidad. La primera vez
+    /// también pide a macOS que añada Umbral a esa lista.
+    private func openAccessibilitySettings() {
+        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+        Announcer.shared.say(L10n.tr("prefs.ax.instructions"))
+    }
 
     /// Abrir Umbral al iniciar sesión en el Mac (ítem de inicio de macOS).
     private func setOpenAtLogin(_ on: Bool) {

@@ -288,6 +288,11 @@
 "ocr.reading" = "Leyendo la pantalla de Windows…";
 "prefs.announceClipboard" = "Avisar cuando llegue texto copiado desde Windows";
 "prefs.autoInstall" = "Descargar e instalar las actualizaciones automáticamente";
+"prefs.ax.help" = "Abre Ajustes del Sistema en Privacidad y seguridad, Accesibilidad.";
+"prefs.ax.instructions" = "Se ha abierto la lista de Accesibilidad de Privacidad y seguridad. Activa Umbral. Si no aparece, pulsa el botón Añadir, elige Umbral en Aplicaciones y actívalo. Después cierra Umbral con Comando Q y vuelve a abrirlo.";
+"prefs.ax.off" = "Permiso de Accesibilidad: no concedido. Sin él, las teclas F necesitan Fn y VoiceOver no se desactiva solo en Windows.";
+"prefs.ax.on" = "Permiso de Accesibilidad: concedido. Los atajos del sistema y el cambio automático de VoiceOver funcionan.";
+"prefs.ax.open" = "Dar permiso de Accesibilidad…";
 "prefs.captureOnOpen" = "Enviar el teclado a Windows al abrir su ventana";
 "prefs.captureShortcut" = "Atajo para enviar el teclado a Windows";
 "prefs.checkUpdates" = "Buscar una versión nueva en GitHub cada vez que se abre Umbral";
@@ -414,7 +419,7 @@
 "step.pending" = "pendiente";
 "step.running" = "en curso";
 "step.skipped" = "omitido";
-"systemKeys.needPermission" = "Para enviar a Windows también Comando-Tabulador, Control con flechas y las teclas F sin pulsar Fn, Umbral necesita el permiso de Accesibilidad. Abre Ajustes del Sistema, Privacidad y seguridad, Accesibilidad, activa Umbral y vuelve a enviar el teclado a Windows.";
+"systemKeys.needPermission" = "Para enviar a Windows las teclas F sin pulsar Fn y desactivar VoiceOver automáticamente, Umbral necesita el permiso de Accesibilidad. En Ajustes de Umbral, apartado Teclado, pulsa Dar permiso de Accesibilidad.";
 "unit.gb %ld" = "%ld GB";
 "update.available.button" = "Descargar";
 "update.available.message %@" = "Tienes la versión %@. Se abrirá la descarga en el navegador.";

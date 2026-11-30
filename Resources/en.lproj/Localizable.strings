@@ -288,6 +288,11 @@
 "ocr.reading" = "Reading the Windows screen…";
 "prefs.announceClipboard" = "Announce text copied from Windows";
 "prefs.autoInstall" = "Download and install updates automatically";
+"prefs.ax.help" = "Opens System Settings at Privacy & Security, Accessibility.";
+"prefs.ax.instructions" = "The Privacy & Security Accessibility list is open. Turn on Umbral. If it is not listed, press the Add button, choose Umbral in Applications and turn it on. Then quit Umbral with Command Q and open it again.";
+"prefs.ax.off" = "Accessibility permission: not granted. Without it, F keys need Fn and VoiceOver is not turned off automatically in Windows.";
+"prefs.ax.on" = "Accessibility permission: granted. System shortcuts and automatic VoiceOver switching work.";
+"prefs.ax.open" = "Grant Accessibility permission…";
 "prefs.captureOnOpen" = "Send keyboard to Windows when its window opens";
 "prefs.captureShortcut" = "Shortcut to send keyboard to Windows";
 "prefs.checkUpdates" = "Check GitHub for a new version every time Umbral opens";
