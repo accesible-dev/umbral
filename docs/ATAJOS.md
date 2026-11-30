@@ -30,6 +30,8 @@ Exportar copia de seguridad, Clonar, Buscar actualizaciones y Guardar diagnósti
 | Activar o desactivar el Narrador | Opción-Comando-N |
 | Escribir el portapapeles del Mac en Windows | Opción-Comando-V |
 | Leer estado | Opción-Comando-I |
+| Leer la pantalla de Windows | Opción-Comando-L (Control-Comando-L con el teclado en Windows) |
+| Copiar el texto leído de la pantalla | Opción-Mayúsculas-Comando-L |
 | Abrir aplicación de Windows | Opción-Comando-O |
 | Enviar archivos a Windows | Opción-Comando-A |
 | Abrir disco de intercambio en el Mac | Opción-Comando-E |
@@ -79,4 +81,4 @@ Comando-Tab, Comando-Espacio, Comando-F5 (VoiceOver), Control-Flechas (Mission C
 
 ## Teclas de función (F1 a F12)
 
-En el teclado del Mac, F1 a F12 son por defecto teclas especiales (brillo, volumen, Launchpad…) y macOS las usa antes de que lleguen a Windows. Para enviarlas a Windows pulsa también Fn (o la tecla del globo): por ejemplo, Fn-Opción-F4 es Alt-F4 en Windows. También puedes activar en Ajustes del Sistema, Teclado, «Atajos de teclado…», «Teclas de función», la opción «Usar las teclas F1, F2, etc. como teclas de función estándar».
+En el teclado del Mac, F1 a F12 son por defecto teclas especiales (brillo, volumen, Launchpad…) y macOS las usa antes de que lleguen a Windows. Desde la versión 2.0, con el permiso de Accesibilidad, Umbral las envía a Windows sin pulsar Fn. Sin ese permiso, para enviarlas a Windows pulsa también Fn (o la tecla del globo): por ejemplo, Fn-Opción-F4 es Alt-F4 en Windows. También puedes activar en Ajustes del Sistema, Teclado, «Atajos de teclado…», «Teclas de función», la opción «Usar las teclas F1, F2, etc. como teclas de función estándar».

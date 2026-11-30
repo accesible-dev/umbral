@@ -35,6 +35,10 @@ Text clipboard is shared both ways once Windows is installed. To move files, cre
 
 From the Machine menu, “Send files to Windows…” (Option-Command-A), or drag files onto the Windows window: they arrive on the Windows Desktop, in the From Mac folder. In Windows, use “Send to > Mac (Umbral)” (under “Show more options”) to send files to the Mac’s Downloads folder; “Mac and open it (Umbral)” also opens them on the Mac.
 
+## Reading the screen, installing programs and system shortcuts
+
+“Read the Windows screen” (Option-Command-L, or Control-Command-L while the keyboard is in Windows) reads aloud the text on the Windows screen using macOS text recognition. “Install a program in Windows…” sends an installer from the Mac (for example JAWS) and opens it in Windows. With the Accessibility permission, Command-Tab, Control with arrows and the F keys (without Fn) also go to Windows while the keyboard is captured.
+
 ## Links
 
 In Windows, copy a link and press Control-Alt-Shift-M to open it in the Mac’s browser.

@@ -81,6 +81,18 @@ Con Windows encendido y el agente de Umbral conectado:
 
 Se puede desactivar en la configuración de la máquina («Compartir archivos entre el Mac y Windows»).
 
+## Leer la pantalla de Windows
+
+Menú Máquina, «Leer la pantalla de Windows» (Opción-Comando-L). Con el teclado en Windows, Control-Comando-L. Umbral lee en voz alta el texto visible en la pantalla de Windows, con el reconocimiento de texto de macOS. Es útil cuando el Narrador, NVDA o JAWS no hablan: durante el arranque, en pantallas de error o en instaladores. Opción-Mayúsculas-Comando-L copia ese texto al portapapeles del Mac.
+
+## Instalar programas en Windows
+
+Menú Máquina, «Instalar un programa en Windows…». Elige el instalador en el Mac (.exe, .msi o .msix, por ejemplo el de JAWS, descargado desde la web de Freedom Scientific). Umbral lo pasa a Windows y lo abre allí; pasa el teclado a Windows para seguir la instalación con el lector de pantalla.
+
+## Atajos del sistema en Windows
+
+Con el teclado en Windows, Umbral también envía a Windows las combinaciones que normalmente se queda macOS: Comando-Tabulador (Alt-Tabulador si Comando es la tecla Windows), Control con las flechas, y la fila de teclas F sin pulsar Fn (Opción-F4 es Alt-F4). La primera vez macOS pide el permiso de Accesibilidad: en Ajustes del Sistema, Privacidad y seguridad, Accesibilidad, activa Umbral. Si alguna actualización de Umbral hace que deje de funcionar, desactiva y vuelve a activar Umbral en esa lista. Comando-F5 sigue activando y desactivando VoiceOver, y Control-Comando-Escape devuelve el teclado al Mac. Se puede desactivar en Ajustes de Umbral, Teclado.
+
 ## Abrir aplicaciones de Windows desde el Mac
 
 Menú Máquina, «Abrir aplicación de Windows…» (Opción-Comando-O). Aparece la lista de aplicaciones del menú Inicio de Windows. Escribe parte del nombre en el campo de búsqueda (Umbral dice cuántas coinciden), muévete por la lista si hace falta y pulsa Intro: la aplicación se abre en Windows. Después pasa el teclado a Windows para usarla.

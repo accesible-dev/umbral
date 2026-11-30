@@ -35,6 +35,10 @@ Leyenda:
 | Enviar archivos de Windows al Mac («Enviar a > Mac (Umbral)» y «Abrir en el Mac») | Transferencia real de 3 MB y rechazo sin token | Sí |
 | Abrir aplicaciones de Windows desde el Mac (lista del menú Inicio con búsqueda) | Lista y cola de órdenes | Sí |
 | Imprimir en la impresora del Mac desde Windows («Enviar a > Imprimir en el Mac») | Acción de la subida | Sí, hasta el sistema de impresión (el Mac de prueba no tenía impresora y Umbral lo anunció) |
+| Atajos del sistema y teclas F sin Fn enviados a Windows (permiso de Accesibilidad) | — | Pendiente |
+| Leer la pantalla de Windows con reconocimiento de texto | — | Pendiente |
+| Instalar un programa en Windows desde el Mac | Marca de «abrir al recibir» | Pendiente |
+| Apagado correcto de Windows al apagar o reiniciar el Mac | — | Pendiente |
 | Disco de intercambio de archivos (exFAT, nunca en los dos sistemas a la vez) | Conexión y desconexión USB en caliente | Sí |
 | Instantáneas con la máquina apagada | Crear, listar, restaurar, borrar | Sí (crear y borrar) |
 | Modo deshacer (descartar los cambios al apagar) | Argumentos de QEMU | Sí |
